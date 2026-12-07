@@ -132,8 +132,9 @@ uses the first strategy that applies:
 3. **A2A** (A2A banks).
 
 A key is used only if it is active and points to the same bank and account.
-The response keeps `rail: "SMART"` and adds `assignedRail` (`BRE_B` or `A2A`,
-`null` until decided).
+The response keeps `rail: "SMART"` and adds `assignedRail`: always `null` in
+the `POST /payouts` response, then `BRE_B` or `A2A` in webhooks and later
+`GET /payouts/{id}` responses.
 
 Limitations: only Nequi, Daviplata, and the A2A banks; Nequi/Daviplata without
 a matching key are declined (no A2A fallback); A2A amount limits apply when it
