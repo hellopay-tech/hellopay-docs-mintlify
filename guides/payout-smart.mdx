@@ -68,7 +68,7 @@ The [A2A banks](/guides/payout-a2a#limitations), plus Nequi and Daviplata.
   - **Nequi and Daviplata need a Bre-B key.** They have no A2A fallback. If the receiver has no key for that account, the payout is declined.
   - **A2A limits apply** when the payout falls back to A2A: from 1,000 COP to 12,000,000 COP.
   - **You do not choose the rail.** If you need a specific rail, use `BRE_B` or `A2A` directly.
-  - **The balance check is asynchronous.** It runs after HelloPay picks the rail, against that rail's balance. Insufficient balance does not fail the request with `400`: the payout ends as `DECLINED`.
+  - **The balance check is asynchronous.** It runs after HelloPay picks the rail, against that rail's balance. Insufficient balance does not fail the request with `400`: the payout ends as `DECLINED`. See [Balances, swaps, and settlement](/getting-started/balances).
 </Warning>
 
 ## Create the payout

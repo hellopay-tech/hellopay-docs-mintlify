@@ -144,6 +144,17 @@ Balance: checked asynchronously after the rail is chosen, against that rail's
 balance. Insufficient balance does not return `400`; the payout ends as
 `DECLINED`.
 
+## Balances per rail, swaps, settlement
+
+The balance is split by rail (`balanceByMethod` in `GET /ledger/balance`). A
+payout spends only its own rail's available balance. Moving funds between rails
+is a **swap**, arranged with support on request or as standing automatic
+instructions; it completes T+0 or T+1. Settlement (business days):
+
+- Bre-B payin: real time; Bre-B payouts need no swap; A2A needs a swap (T+0/T+1).
+- PSE payin: T+0 or T+1 to PSE; no PSE payouts, so it needs a swap; final T+0 or T+1.
+- Nequi payin: T+1 to Nequi; final T+2 to a payout rail with a swap.
+
 ## Never pay twice
 
 There is no idempotency key and `reference` is not unique. If `POST /payouts`

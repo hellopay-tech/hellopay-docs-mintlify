@@ -30,7 +30,7 @@ A **payout** sends money from your HelloPay balance to a receiver. This guide co
 4. HelloPay sends `payout.confirmed`, `payout.declined`, or `payout.canceled`.
 
 <Warning>
-  Your available balance must cover the amount plus fees, or the request fails with `400`. Check it with [`GET /ledger/balance`](/api-reference/ledger/get-the-current-balance).
+  Your available `BRE_B` balance must cover the amount plus fees, or the request fails with `400`. Check it with [`GET /ledger/balance`](/api-reference/ledger/get-the-current-balance). Funds collected on other rails need a [swap](/getting-started/balances#swaps) first.
 </Warning>
 
 ## 1. Validate the Bre-B key

@@ -960,7 +960,9 @@ components:
           type: array
           description: >-
             Available and unsettled balances by payment method, in pesos. They
-            add up to the wallet balances. Every method with balance is listed,
+            add up to the wallet balances. A payout spends only its own rail's
+            available balance; move funds between rails with a swap (see
+            Balances, swaps, and settlement). Every method with balance is listed,
             even at zero, and a method may be negative.
           items:
             type: object
@@ -972,6 +974,7 @@ components:
                   - BRE_B
                   - NEQUI
                   - TRANSFIYA
+                  - A2A
               availableBalance:
                 type: number
               unsettledBalance:

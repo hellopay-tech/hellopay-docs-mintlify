@@ -19,6 +19,7 @@ An **A2A** (account-to-account) payout sends money from your HelloPay balance st
 <Warning>
   - **Supported banks only.** A2A works only for the banks below. For any other bank, use [Bre-B](/guides/how-to-create-first-payout) or [Smart](/guides/payout-smart).
   - **Amount limits.** From 1,000 COP to 12,000,000 COP per payout (`amountInCents` from `100000` to `1200000000`).
+  - **Needs an A2A balance.** A2A payouts spend only your `A2A` balance. Fund it with a [swap](/getting-started/balances#swaps) from the rail you collect on.
   - **No pre-validation.** There is no lookup endpoint for bank accounts, so HelloPay cannot show you the account holder before sending. A wrong account number or type ends as `DECLINED`. Check the details with the receiver before you pay.
 </Warning>
 
