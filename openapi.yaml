@@ -1159,7 +1159,9 @@ components:
             Payout rail. `BRE_B` sends to a Bre-B key. `A2A` sends to a bank
             account in real time (supported banks only, 1,000 to 12,000,000
             COP). `SMART` sends to a bank account and lets HelloPay pick
-            `BRE_B` or `A2A`. `TRANSFIYA` and `NEQUI` are also accepted;
+            `BRE_B` or `A2A`; its balance is checked asynchronously against
+            the chosen rail's balance, so a shortfall ends as `DECLINED`
+            instead of `400`. `TRANSFIYA` and `NEQUI` are also accepted;
             contact support before using them.
           enum:
             - BRE_B
