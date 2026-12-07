@@ -41,7 +41,7 @@ keyString, keyType, bankName } }`. `404` when the key does not exist.
 
 | Method & path | Description |
 | --- | --- |
-| `GET /ledger/balance` | Current balance(s) for the organization |
+| `GET /ledger/balance` | Current balance(s), with `balanceByMethod` per rail |
 | `GET /ledger/entries` | Ledger entries (cursor pagination; `payinId`, `payoutId` filters) |
 
 `GET /ledger/balance` → array of `{ id, organizationId, currency,

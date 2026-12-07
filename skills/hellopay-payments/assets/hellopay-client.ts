@@ -19,8 +19,8 @@ const BASE_URLS: Record<Environment, string> = {
 
 export type IdType = "CO_CC" | "CO_CE" | "CO_NIT" | "MXN_RFC" | "PASSPORT";
 export type PayinRail = "PSE" | "BRE_B" | "NEQUI";
-/** BRE_B is the documented rail; TRANSFIYA and NEQUI must be enabled by HelloPay support. */
-export type PayoutRail = "BRE_B" | "TRANSFIYA" | "NEQUI";
+/** TRANSFIYA must be enabled by HelloPay support. Nequi is payin-only: pay Nequi accounts with SMART. */
+export type PayoutRail = "BRE_B" | "A2A" | "SMART" | "TRANSFIYA";
 export type TxStatus = "PENDING" | "PROCESSING" | "CONFIRMED" | "DECLINED" | "CANCELED";
 
 export interface InlineCustomer {
@@ -58,8 +58,16 @@ export interface CreatePayoutInput {
   transfiya?:
     | { keyString: string }
     | { account: { bank: string; bankAccountNumber: string; customerDocumentNumber: string } };
-  /** Required when rail === "NEQUI". */
-  nequi?: { phone: string };
+  /** Required when rail === "A2A". */
+  a2a?: BankAccountTarget;
+  /** Required when rail === "SMART". */
+  smart?: BankAccountTarget;
+}
+
+export interface BankAccountTarget {
+  bankCode: string;
+  accountType: "SAVINGS" | "CHECKING" | "LOW_AMOUNT_DEPOSIT";
+  accountNumber: string;
 }
 
 export interface CreatePaymentLinkInput {

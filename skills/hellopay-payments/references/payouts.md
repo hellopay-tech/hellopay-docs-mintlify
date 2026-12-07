@@ -2,7 +2,8 @@
 
 A **payout** sends funds from the organization's HelloPay balance to a receiver.
 Documented rails: `BRE_B` (to a Bre-B key), `A2A` and `SMART` (to a bank
-account). The API also accepts `TRANSFIYA` and `NEQUI`;
+account). Nequi is payin-only: to pay a Nequi account use `SMART` (routes via
+Bre-B). The API also accepts `TRANSFIYA`;
 those must be enabled by HelloPay support, so only use them if the user confirms
 they are enabled. Payouts are **asynchronous**: confirm the outcome via webhooks
 or polling.
@@ -22,17 +23,17 @@ or polling.
 | --- | --- | --- | --- |
 | `amountInCents` | integer | Yes | Minor units, ≥ 1. `100000` = 1,000 COP |
 | `currency` | string | Yes | `COP` |
-| `rail` | string | Yes | `BRE_B` (or `TRANSFIYA` / `NEQUI` when enabled) |
+| `rail` | string | Yes | `BRE_B`, `A2A`, `SMART` (or `TRANSFIYA` when enabled) |
 | `reference` | string | Yes | Your payout id; echoed in responses and webhooks; **not unique** |
 | `inlineCustomer` | object | Yes | **Receiver** `{ name, idType, idNumber, email, phone }`, all required |
 | `breb` | object | When `rail=BRE_B` | `{ keyString }` |
 | `transfiya` | object | When `rail=TRANSFIYA` | Exactly one of `keyString` or `account: { bank, bankAccountNumber, customerDocumentNumber }` |
-| `nequi` | object | When `rail=NEQUI` | `{ phone }` in `+573XXXXXXXXX` format |
 | `a2a` | object | When `rail=A2A` | `{ bankCode, accountType, accountNumber }` |
 | `smart` | object | When `rail=SMART` | `{ bankCode, accountType, accountNumber }` |
 
-The available balance must cover the amount plus fees, or the request fails with
-`400`. Check it with `GET /ledger/balance`.
+The available balance **of the payout's rail** (not the total) must cover the
+amount plus fees, or the request fails with `400`. Check `balanceByMethod` in
+`GET /ledger/balance`; funds on other rails need a swap (see below).
 
 ## Bre-B payout flow
 
@@ -105,7 +106,8 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 
 - `status: "PENDING"` = accepted, **not** final.
 - `targetData` = the destination, without a wrapper object (`{ keyString }` for
-  Bre-B, gaining `bank` once processing starts; `{ phone }` for Nequi).
+  Bre-B, gaining `bank` once processing starts; `{ bankCode, accountType,
+  accountNumber }` for A2A and Smart).
 - Payouts use `targetData`, never `sourceData`.
 
 ## A2A payouts (bank account)
@@ -144,6 +146,18 @@ Balance: checked asynchronously after the rail is chosen, against that rail's
 balance. Insufficient balance does not return `400`; the payout ends as
 `DECLINED`.
 
+## Balances per rail, swaps, settlement
+
+The balance is split by rail (`balanceByMethod` in `GET /ledger/balance`). A
+payout spends only its own rail's available balance. Moving funds between rails
+is a **swap**, arranged with support on request or as standing automatic
+instructions; funds confirmed before 12:00 PM Colombia time are swapped the
+same day (T+0), later ones T+1. Settlement (business days):
+
+- Bre-B payin: real time; Bre-B payouts need no swap; A2A needs a swap (T+0/T+1).
+- PSE payin: T+0 or T+1 to PSE; no PSE payouts, so it needs a swap; final T+0 or T+1.
+- Nequi payin: T+1 to Nequi; final T+2 to a payout rail with a swap.
+
 ## Never pay twice
 
 There is no idempotency key and `reference` is not unique. If `POST /payouts`
@@ -153,5 +167,5 @@ only create a new payout if none exists.
 ## Common payout error codes
 
 `BRE_B_KEY_NOT_FOUND`, `TRANSFIYA_KEY_NOT_FOUND`, `TRANSFIYA_DECLINED`,
-`NEQUI_PAYOUT_REJECTED`, `PAYOUT_DECLINED`, `SANDBOX_DECLINED`. See
+`PAYOUT_DECLINED`, `SANDBOX_DECLINED`. See
 [errors.md](errors.md).

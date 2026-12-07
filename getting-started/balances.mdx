@@ -1,0 +1,100 @@
+---
+title: "Balances, swaps, and settlement"
+sidebarTitle: "Balances and settlement"
+description: "Your balance is split by rail. Learn when payin funds settle, why you need a swap to use them on another payout rail, and how long it takes until you can pay out."
+icon: "scale-balanced"
+keywords: ["balance", "balanceByMethod", "settlement", "swap", "T+1", "unsettled", "available balance", "payout funding", "PSE", "Nequi", "Bre-B", "A2A"]
+---
+
+Your HelloPay balance is not one pool. It is split **by rail**: each payin rail settles into its own balance, and each payout rail can only spend its own balance. To pay out with funds collected on a different rail, you need a **swap**.
+
+<Visibility for="humans">
+  <Frame>
+    <img className="block dark:hidden" src="/images/balances-swaps-light.png" alt="Payin rails settle into their own balances: Bre-B in real time, PSE at T+0 or T+1, Nequi at T+1. The BRE_B balance pays Bre-B payouts with no swap. PSE, Nequi, and Bre-B funds for A2A go through a swap (T+0 or T+1, on request or automatic) to reach A2A or Bre-B payouts." />
+    <img className="hidden dark:block" src="/images/balances-swaps-dark.png" alt="Payin rails settle into their own balances: Bre-B in real time, PSE at T+0 or T+1, Nequi at T+1. The BRE_B balance pays Bre-B payouts with no swap. PSE, Nequi, and Bre-B funds for A2A go through a swap (T+0 or T+1, on request or automatic) to reach A2A or Bre-B payouts." />
+  </Frame>
+</Visibility>
+
+<Visibility for="agents">
+```mermaid
+flowchart LR
+    BP["Bre-B payins"] -->|"real time"| BB["BRE_B balance"]
+    PP["PSE payins"] -->|"T+0 or T+1"| PB["PSE balance"]
+    NP["Nequi payins"] -->|"T+1"| NB["NEQUI balance"]
+    BB -->|"no swap"| BO["Bre-B payouts"]
+    BB --> S["Swap: T+0 or T+1"]
+    PB --> S
+    NB --> S
+    S --> AO["A2A payouts"]
+    S --> BO
+```
+</Visibility>
+
+## How balances work
+
+- **Per rail.** `GET /ledger/balance` returns your totals and a `balanceByMethod` list with one entry per rail (`PSE`, `BRE_B`, `NEQUI`, `A2A`, ...). The totals are the sum of the rails.
+- **Unsettled, then available.** A confirmed payin first counts as `unsettledBalance` on its rail. When it settles, it moves to `availableBalance` and HelloPay sends `payin.settled`.
+- **Payouts spend their own rail.** A `BRE_B` payout is paid from the `BRE_B` balance, an `A2A` payout from the `A2A` balance, and so on. Funds on other rails do not count, even if your total balance is enough.
+
+<Warning>
+  A payout fails if **its rail's** available balance does not cover the amount plus fees. A [Smart payout](/guides/payout-smart) is checked against the rail HelloPay picks, so keep both `BRE_B` and `A2A` funded.
+</Warning>
+
+## Swaps
+
+A swap moves available funds from one rail's balance to another, for example from `PSE` to `A2A`. You need one whenever you collect on a rail that cannot pay out to where you need to send money.
+
+| Payin rail | Pays out directly to | Needs a swap for |
+| --- | --- | --- |
+| Bre-B | Bre-B | A2A |
+| PSE | Nothing (PSE has no payouts) | Every payout rail |
+| Nequi | Nothing (Nequi is payin only) | Every payout rail |
+
+You can arrange swaps with [support](mailto:support@hellopay.com.co) in two ways:
+
+- **On request.** Ask support each time you need funds moved.
+- **Automatic.** Agree standing instructions with support (for example, "move all settled PSE funds to A2A") so you do not have to ask every time.
+
+Funds confirmed **before 12:00 PM** (Colombia time) are swapped the same day (T+0). Later ones are swapped the next business day (T+1).
+
+## Settlement times
+
+Settlement time depends on the payin rail and on whether the funds need a swap. Times are in business days (T = the day the payin is confirmed). The 12:00 PM cutoff is Colombia time.
+
+| Payin rail | Settles to its own rail | Final settlement to a payout rail |
+| --- | --- | --- |
+| **Bre-B** | Real time | Real time for Bre-B payouts. A2A: T+0 if confirmed before 12:00 PM, else T+1 |
+| **PSE** | T+0 if confirmed before 12:00 PM, else T+1 | T+0 if confirmed before 12:00 PM, else T+1 (swap included) |
+| **Nequi** | T+1 | T+2 (settlement plus a swap) |
+
+<Note>
+  Nequi is a payin-only rail. To pay **to** a Nequi account, use a [Smart payout](/guides/payout-smart): it sends through Bre-B, so it spends your `BRE_B` balance.
+</Note>
+
+<Tip>
+  Bre-B payins are the fastest way to fund Bre-B payouts: no settlement wait and no swap. If you pay out with A2A or Smart, ask support to set up automatic swaps so settled funds are moved without a request.
+</Tip>
+
+## Check your balance
+
+```bash
+curl --request GET 'https://api.stg.hellopay.com.co/ledger/balance' \
+  --header 'X-API-Key: YOUR_API_KEY'
+```
+
+```json Response (trimmed)
+[
+  {
+    "currency": "COP",
+    "availableBalance": 150000,
+    "unsettledBalance": 20000,
+    "balanceByMethod": [
+      { "method": "BRE_B", "availableBalance": 100000, "unsettledBalance": 0 },
+      { "method": "NEQUI", "availableBalance": 0, "unsettledBalance": 20000 },
+      { "method": "A2A", "availableBalance": 50000, "unsettledBalance": 0 }
+    ]
+  }
+]
+```
+
+Amounts are in pesos. In this example you can send up to 100,000 COP (minus fees) with Bre-B and 50,000 COP with A2A. The 20,000 COP collected with Nequi is not yet settled and cannot be used for any payout.

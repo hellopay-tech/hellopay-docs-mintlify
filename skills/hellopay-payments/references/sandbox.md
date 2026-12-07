@@ -40,7 +40,7 @@ Prefer `1000000001` for success cases so tests are explicit.
 - **Bre-B payout**: `targetData.keyString` echoes the destination key. The key
   is not checked (only `idNumber` decides) and `targetData.bank` is not added.
   `GET /breb/keys/@alphamunKey01` resolves in the sandbox; unknown keys return 404.
-- Sandbox payouts debit the sandbox balance (amount + fees), like production.
+- Sandbox payouts debit the sandbox balance of their rail (amount + fees), like production.
 
 ## Suggested test matrix
 

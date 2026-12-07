@@ -30,7 +30,7 @@ A **payout** sends money from your HelloPay balance to a receiver. This guide co
 4. HelloPay sends `payout.confirmed`, `payout.declined`, or `payout.canceled`.
 
 <Warning>
-  Your available balance must cover the amount plus fees, or the request fails with `400`. Check it with [`GET /ledger/balance`](/api-reference/ledger/get-the-current-balance).
+  Your available `BRE_B` balance must cover the amount plus fees, or the request fails with `400`. Check it with [`GET /ledger/balance`](/api-reference/ledger/get-the-current-balance). Funds collected on other rails need a [swap](/getting-started/balances#swaps) first.
 </Warning>
 
 ## 1. Validate the Bre-B key
@@ -135,4 +135,6 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 - [A2A](/guides/payout-a2a): send to a bank account number, without a Bre-B key.
 - [Smart](/guides/payout-smart): send to a bank account and let HelloPay pick Bre-B or A2A.
 
-The API also accepts `TRANSFIYA` and `NEQUI` payouts. Contact [support](mailto:support@hellopay.com.co) to enable them for your organization. Request fields are listed in the [API reference](/api-reference/payouts/create-a-new-payout).
+To pay a **Nequi** account, use a [Smart payout](/guides/payout-smart): Nequi is a payin-only rail, and Smart sends to Nequi through Bre-B.
+
+The API also accepts `TRANSFIYA` payouts. Contact [support](mailto:support@hellopay.com.co) to enable them for your organization. Request fields are listed in the [API reference](/api-reference/payouts/create-a-new-payout).

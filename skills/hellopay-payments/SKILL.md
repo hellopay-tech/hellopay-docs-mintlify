@@ -57,7 +57,8 @@ is not in the organization's IP allowlist.
 
 - **`amountInCents`**: integer ≥ 1 (payment links: ≥ 100). `currency`: `COP`.
 - **`rail`**: payins `PSE` | `BRE_B` | `NEQUI`; payouts `BRE_B` | `A2A` |
-  `SMART` (the API also accepts `TRANSFIYA` and `NEQUI`, enabled on request).
+  `SMART` (the API also accepts `TRANSFIYA`, enabled on request). Nequi is
+  payin-only: pay a Nequi account with `SMART`, which routes via Bre-B.
 - **`inlineCustomer`** (required on payins and payouts; payer or receiver):
   `{ name, idType, idNumber, email, phone }`, all required. `idType` ∈ `CO_CC`,
   `CO_CE`, `CO_NIT`, `PASSPORT`, `MXN_RFC`. `phone` must match `^\+573\d{9}$`.
@@ -141,8 +142,8 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
   }'
 ```
 
-Returns `status: "PENDING"` and `targetData: { keyString }`. The balance must
-cover amount + fees. Confirm via `payout.confirmed` / `payout.declined` /
+Returns `status: "PENDING"` and `targetData: { keyString }`. The `BRE_B`
+balance (each payout rail spends only its own balance) must cover amount + fees. Confirm via `payout.confirmed` / `payout.declined` /
 `payout.canceled`. See [references/payouts.md](references/payouts.md).
 
 ### 3. Create a payment link

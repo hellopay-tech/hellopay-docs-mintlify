@@ -19,7 +19,7 @@ absent (`401` with a missing key, `403`, `"Insufficient balance"`).
 
 | Status | Cause | Action |
 | --- | --- | --- |
-| `400` | Invalid body/params, unknown field, rail not enabled, insufficient balance (payouts) | Fix the request; do not retry unchanged |
+| `400` | Invalid body/params, unknown field, rail not enabled, insufficient balance on the payout's rail | Fix the request; do not retry unchanged |
 | `401` | `"Unauthorized"` = missing `X-API-Key`; `"Invalid API key"` = wrong or revoked key | Check key and environment |
 | `403` | IP not in the organization's allowlist | Call from an allowed IP |
 | `404` | Resource not found or not owned by the organization | Check the id |
@@ -47,7 +47,7 @@ Treat the list as open; map unknown codes to a generic failure.
 `SANDBOX_PAYIN_EXPIRED`.
 
 **Payouts**: `BRE_B_KEY_NOT_FOUND`, `BRE_B_DECLINED`, `TRANSFIYA_KEY_NOT_FOUND`,
-`TRANSFIYA_DECLINED`, `NEQUI_PAYOUT_REJECTED`, `VENDOR_REJECTED`,
+`TRANSFIYA_DECLINED`, `VENDOR_REJECTED`,
 `PAYOUT_DECLINED`, `PAYOUT_REJECTED` (Smart), `VENDOR_SUBMISSION_REJECTED`
 (A2A), `SANDBOX_DECLINED`.
 

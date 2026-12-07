@@ -53,7 +53,9 @@ paths:
         - Ledger
   /ledger/balance:
     get:
-      description: Retrieves the current balance.
+      description: >-
+        Retrieves the current balance: totals plus `balanceByMethod`, the
+        balance of each rail. Each payout rail spends only its own balance.
       operationId: LedgerController_getBalance
       parameters: []
       responses:
@@ -80,8 +82,9 @@ paths:
         it with the `payout.confirmed`, `payout.declined`, or `payout.canceled`
         webhook, or poll `GET /payouts/{id}`. For `A2A` and `SMART`, see the
         guides for supported banks and limits. For `BRE_B`, validate the
-        destination with `GET /breb/keys/{keyString}` first. Your available
-        balance must cover the amount plus fees.
+        destination with `GET /breb/keys/{keyString}` first. The available
+        balance of the payout's rail (not your total balance) must cover the
+        amount plus fees. Funds on other rails need a swap first.
       operationId: PayoutsController_createPayout
       parameters: []
       requestBody:
@@ -960,7 +963,9 @@ components:
           type: array
           description: >-
             Available and unsettled balances by payment method, in pesos. They
-            add up to the wallet balances. Every method with balance is listed,
+            add up to the wallet balances. A payout spends only its own rail's
+            available balance; move funds between rails with a swap (see
+            Balances, swaps, and settlement). Every method with balance is listed,
             even at zero, and a method may be negative.
           items:
             type: object
@@ -972,6 +977,7 @@ components:
                   - BRE_B
                   - NEQUI
                   - TRANSFIYA
+                  - A2A
               availableBalance:
                 type: number
               unsettledBalance:
@@ -1068,17 +1074,6 @@ components:
           example: QR_CODE
       required:
         - keyType
-    NequiPayoutDto:
-      type: object
-      description: Destination Nequi account for a payout
-      properties:
-        phone:
-          type: string
-          description: Receiver's Nequi mobile number in `+573XXXXXXXXX` format
-          example: '+573001234567'
-          pattern: '^\+573\d{9}$'
-      required:
-        - phone
     TransfiyaAccountDto:
       type: object
       properties:
@@ -1144,7 +1139,8 @@ components:
           type: integer
           description: >-
             Amount to send in cents (COP minor units). `100000` = 1,000 COP.
-            Your available balance must cover the amount plus fees.
+            The available balance of the payout's rail must cover the amount
+            plus fees.
           example: 100000
           minimum: 1
         currency:
@@ -1161,14 +1157,14 @@ components:
             COP). `SMART` sends to a bank account and lets HelloPay pick
             `BRE_B` or `A2A`; its balance is checked asynchronously against
             the chosen rail's balance, so a shortfall ends as `DECLINED`
-            instead of `400`. `TRANSFIYA` and `NEQUI` are also accepted;
-            contact support before using them.
+            instead of `400`. To pay a Nequi account, use `SMART` (it routes
+            through Bre-B). `TRANSFIYA` is also accepted; contact support
+            before using it.
           enum:
             - BRE_B
             - A2A
             - SMART
             - TRANSFIYA
-            - NEQUI
           example: BRE_B
         reference:
           type: string
@@ -1189,10 +1185,6 @@ components:
           description: Required when `rail` is `TRANSFIYA`
           allOf:
             - $ref: '#/components/schemas/TransfiyaDto'
-        nequi:
-          description: Required when `rail` is `NEQUI`
-          allOf:
-            - $ref: '#/components/schemas/NequiPayoutDto'
         a2a:
           description: Required when `rail` is `A2A`
           allOf:
@@ -1247,7 +1239,6 @@ components:
             - A2A
             - SMART
             - TRANSFIYA
-            - NEQUI
           example: BRE_B
         assignedRail:
           type: string
@@ -1300,8 +1291,8 @@ components:
           description: >-
             Destination details for the rail, for example `{ "keyString":
             "@alphamunKey01" }` for `BRE_B` (a `bank` field is added once
-            processing starts), `{ "phone": "+573001234567" }` for `NEQUI`, or
-            `{ "bankCode", "accountType", "accountNumber" }` for `A2A` and
+            processing starts), or `{ "bankCode", "accountType",
+            "accountNumber" }` for `A2A` and
             `SMART`.
           additionalProperties: true
           example:
