@@ -1,7 +1,8 @@
 # Payouts (sending money)
 
 A **payout** sends funds from the organization's HelloPay balance to a receiver.
-The documented rail is `BRE_B`. The API also accepts `TRANSFIYA` and `NEQUI`;
+Documented rails: `BRE_B` (to a Bre-B key), `A2A` and `SMART` (to a bank
+account). The API also accepts `TRANSFIYA` and `NEQUI`;
 those must be enabled by HelloPay support, so only use them if the user confirms
 they are enabled. Payouts are **asynchronous**: confirm the outcome via webhooks
 or polling.
@@ -27,6 +28,8 @@ or polling.
 | `breb` | object | When `rail=BRE_B` | `{ keyString }` |
 | `transfiya` | object | When `rail=TRANSFIYA` | Exactly one of `keyString` or `account: { bank, bankAccountNumber, customerDocumentNumber }` |
 | `nequi` | object | When `rail=NEQUI` | `{ phone }` in `+573XXXXXXXXX` format |
+| `a2a` | object | When `rail=A2A` | `{ bankCode, accountType, accountNumber }` |
+| `smart` | object | When `rail=SMART` | `{ bankCode, accountType, accountNumber }` |
 
 The available balance must cover the amount plus fees, or the request fails with
 `400`. Check it with `GET /ledger/balance`.
@@ -104,6 +107,41 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 - `targetData` = the destination, without a wrapper object (`{ keyString }` for
   Bre-B, gaining `bank` once processing starts; `{ phone }` for Nequi).
 - Payouts use `targetData`, never `sourceData`.
+
+## A2A payouts (bank account)
+
+`rail: "A2A"`, `a2a: { bankCode, accountType, accountNumber }`. Real time.
+`accountType` ∈ `SAVINGS`, `CHECKING`, `LOW_AMOUNT_DEPOSIT`.
+
+Limitations:
+- Banks: `CO_BANCOLOMBIA`, `CO_BBVA`, `CO_OCCIDENTE`, `CO_DAVIVIENDA`,
+  `CO_MOVII`, `CO_POWWI`, `CO_COINK`, `CO_ALIANZA_FIDUCIARIA` only.
+- 1,000 to 12,000,000 COP per payout (`amountInCents` 100000 to 1200000000).
+- No account lookup endpoint: confirm the details with the receiver. Wrong
+  details end as `DECLINED` (`VENDOR_SUBMISSION_REJECTED`).
+
+## Smart payouts (HelloPay picks the rail)
+
+`rail: "SMART"`, `smart: { bankCode, accountType, accountNumber }`. HelloPay
+uses the first strategy that applies:
+
+1. **Bre-B account key** (Nequi, Daviplata): a Bre-B key equal to the account
+   number (`3001234567` or `@3001234567`).
+2. **Bre-B holder key** (A2A banks): a Bre-B key from the account number or the
+   receiver's `inlineCustomer.email` / `idNumber`.
+3. **A2A** (A2A banks).
+
+A key is used only if it is active and points to the same bank and account.
+The response keeps `rail: "SMART"` and adds `assignedRail` (`BRE_B` or `A2A`,
+`null` until decided).
+
+Limitations: only Nequi, Daviplata, and the A2A banks; Nequi/Daviplata without
+a matching key are declined (no A2A fallback); A2A amount limits apply when it
+falls back to A2A. Use `BRE_B` or `A2A` directly to force a rail.
+
+Balance: checked asynchronously after the rail is chosen, against that rail's
+balance. Insufficient balance does not return `400`; the payout ends as
+`DECLINED`.
 
 ## Never pay twice
 

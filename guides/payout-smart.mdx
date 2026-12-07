@@ -1,0 +1,93 @@
+---
+title: "Create a Smart payout"
+sidebarTitle: "Smart payout"
+description: "Send funds to a bank account and let HelloPay pick the rail: Bre-B when it finds a key for that exact account, A2A otherwise."
+icon: "wand-magic-sparkles"
+keywords: ["payout", "SMART", "smart routing", "rail selection", "assignedRail", "Bre-B", "A2A", "POST /payouts"]
+---
+
+A **Smart** payout takes a bank account, like [A2A](/guides/payout-a2a), and lets HelloPay choose how to send it. You send one request, and HelloPay routes it through Bre-B or A2A.
+
+## How HelloPay picks the rail
+
+HelloPay tries these strategies in order and uses the first one that applies:
+
+| Order | Strategy | Applies to | What HelloPay does |
+| --- | --- | --- | --- |
+| 1 | Bre-B account key | Nequi, Daviplata | Looks for a Bre-B key equal to the account number (for example `3001234567` or `@3001234567`) |
+| 2 | Bre-B holder key | The [A2A banks](/guides/payout-a2a#limitations) | Looks for a Bre-B key from the account number or the receiver's email or document |
+| 3 | A2A | The [A2A banks](/guides/payout-a2a#limitations) | Sends an A2A transfer to the account |
+
+A Bre-B key is used only if it is active **and** points to the same bank and account number you sent. A key that belongs to the receiver but points to another account is skipped, so the money always goes to the account in your request.
+
+## Limitations
+
+<Warning>
+  - **Supported banks only.** Nequi, Daviplata, and the [A2A banks](/guides/payout-a2a#limitations). A payout to any other bank is declined.
+  - **Nequi and Daviplata need a Bre-B key.** They have no A2A fallback. If the receiver has no key for that account, the payout is declined.
+  - **A2A limits apply** when the payout falls back to A2A: from 1,000 COP to 12,000,000 COP.
+  - **You do not choose the rail.** If you need a specific rail, use `BRE_B` or `A2A` directly.
+  - **The balance check is asynchronous.** It runs after HelloPay picks the rail, against that rail's balance. Insufficient balance does not fail the request with `400`: the payout ends as `DECLINED`.
+</Warning>
+
+## Create the payout
+
+```bash
+curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+  --header 'X-API-Key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "amountInCents": 100000,
+    "currency": "COP",
+    "rail": "SMART",
+    "reference": "OUT-2026-003",
+    "inlineCustomer": {
+      "name": "John Doe",
+      "idType": "CO_CC",
+      "idNumber": "1000000001",
+      "email": "john.doe@example.com",
+      "phone": "+573001234567"
+    },
+    "smart": {
+      "bankCode": "CO_NEQUI",
+      "accountType": "SAVINGS",
+      "accountNumber": "3001234567"
+    }
+  }'
+```
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `rail` | string | Yes | `SMART` |
+| `inlineCustomer` | object | Yes | The **receiver's** identity. Its `email` and `idNumber` are used to find Bre-B keys, so send the real values |
+| `smart.bankCode` | string | Yes | `CO_NEQUI`, `CO_DAVIPLATA`, or one of the A2A banks |
+| `smart.accountType` | string | Yes | `SAVINGS`, `CHECKING`, or `LOW_AMOUNT_DEPOSIT` |
+| `smart.accountNumber` | string | Yes | The receiver's account number. For Nequi and Daviplata, the phone number linked to the account |
+
+`amountInCents`, `currency`, and `reference` work as in the [Bre-B payout](/guides/how-to-create-first-payout#2-create-the-payout).
+
+## Read the response
+
+```json
+{
+  "id": "123e4567-e89b-12d3-a456-426614174000",
+  "amount": 1000,
+  "amountInCents": 100000,
+  "currency": "COP",
+  "status": "PROCESSING",
+  "rail": "SMART",
+  "assignedRail": "BRE_B",
+  "reference": "OUT-2026-003",
+  "errorCode": null,
+  "resultAt": null,
+  "targetData": {
+    "bankCode": "CO_NEQUI",
+    "accountType": "SAVINGS",
+    "accountNumber": "3001234567"
+  }
+}
+```
+
+- `rail` stays `SMART`. `assignedRail` shows the rail HelloPay chose (`BRE_B` or `A2A`). It is `null` until the choice is made.
+- If the chosen rail declines, the payout ends as `DECLINED` with an `errorCode`.
+- Confirm the result with the [payout webhooks](/getting-started/webhooks) or by polling `GET /payouts/{id}`.

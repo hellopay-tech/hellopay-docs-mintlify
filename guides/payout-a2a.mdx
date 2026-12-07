@@ -1,0 +1,97 @@
+---
+title: "Create an A2A payout"
+sidebarTitle: "A2A payout"
+description: "Send funds in real time straight to a bank account number with rail A2A (account to account). No Bre-B key needed, but only some banks are supported."
+icon: "building-columns"
+keywords: ["payout", "A2A", "account to account", "bank transfer", "bankCode", "accountNumber", "accountType", "POST /payouts"]
+---
+
+An **A2A** (account-to-account) payout sends money from your HelloPay balance straight to a bank account, using the bank, account type, and account number. Use it when the receiver has no Bre-B key, or when you only have their account details.
+
+## How it works
+
+1. Send `POST /payouts` with `rail: "A2A"` and the receiver's account in `a2a`.
+2. HelloPay returns the payout with `status: "PENDING"` and sends it in real time.
+3. HelloPay sends `payout.confirmed`, `payout.declined`, or `payout.canceled`.
+
+## Limitations
+
+<Warning>
+  - **Supported banks only.** A2A works only for the banks below. For any other bank, use [Bre-B](/guides/how-to-create-first-payout) or [Smart](/guides/payout-smart).
+  - **Amount limits.** From 1,000 COP to 12,000,000 COP per payout (`amountInCents` from `100000` to `1200000000`).
+  - **No pre-validation.** There is no lookup endpoint for bank accounts, so HelloPay cannot show you the account holder before sending. A wrong account number or type ends as `DECLINED`. Check the details with the receiver before you pay.
+</Warning>
+
+| Bank | `bankCode` |
+| --- | --- |
+| Bancolombia | `CO_BANCOLOMBIA` |
+| BBVA | `CO_BBVA` |
+| Banco de Occidente | `CO_OCCIDENTE` |
+| Davivienda | `CO_DAVIVIENDA` |
+| Movii | `CO_MOVII` |
+| Powwi | `CO_POWWI` |
+| Coink | `CO_COINK` |
+| Alianza Fiduciaria | `CO_ALIANZA_FIDUCIARIA` |
+
+## Create the payout
+
+```bash
+curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+  --header 'X-API-Key: YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "amountInCents": 100000,
+    "currency": "COP",
+    "rail": "A2A",
+    "reference": "OUT-2026-002",
+    "inlineCustomer": {
+      "name": "John Doe",
+      "idType": "CO_CC",
+      "idNumber": "1000000001",
+      "email": "john.doe@example.com",
+      "phone": "+573001234567"
+    },
+    "a2a": {
+      "bankCode": "CO_BANCOLOMBIA",
+      "accountType": "SAVINGS",
+      "accountNumber": "1234567890"
+    }
+  }'
+```
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `rail` | string | Yes | `A2A` |
+| `inlineCustomer` | object | Yes | The **receiver's** identity. It should match the account holder |
+| `a2a.bankCode` | string | Yes | One of the supported banks above |
+| `a2a.accountType` | string | Yes | `SAVINGS`, `CHECKING`, or `LOW_AMOUNT_DEPOSIT` |
+| `a2a.accountNumber` | string | Yes | The receiver's account number, digits only |
+
+`amountInCents`, `currency`, and `reference` work as in the [Bre-B payout](/guides/how-to-create-first-payout#2-create-the-payout).
+
+<Note>
+  `reference` is not enforced as unique. If a request times out, search with `GET /payouts?reference=OUT-2026-002` before you retry, so you never pay twice.
+</Note>
+
+## Read the response
+
+```json
+{
+  "id": "123e4567-e89b-12d3-a456-426614174000",
+  "amount": 1000,
+  "amountInCents": 100000,
+  "currency": "COP",
+  "status": "PENDING",
+  "rail": "A2A",
+  "reference": "OUT-2026-002",
+  "errorCode": null,
+  "resultAt": null,
+  "targetData": {
+    "bankCode": "CO_BANCOLOMBIA",
+    "accountType": "SAVINGS",
+    "accountNumber": "1234567890"
+  }
+}
+```
+
+`PENDING` is not the final result. Confirm it with the [payout webhooks](/getting-started/webhooks) or by polling `GET /payouts/{id}`. If the bank rejects the transfer, the payout ends as `DECLINED` with an `errorCode` such as `VENDOR_SUBMISSION_REJECTED`.

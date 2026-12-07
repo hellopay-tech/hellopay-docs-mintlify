@@ -56,8 +56,8 @@ is not in the organization's IP allowlist.
 ## Core concepts
 
 - **`amountInCents`**: integer ≥ 1 (payment links: ≥ 100). `currency`: `COP`.
-- **`rail`**: payins `PSE` | `BRE_B` | `NEQUI`; payouts `BRE_B` (the API also
-  accepts `TRANSFIYA` and `NEQUI`, enabled on request).
+- **`rail`**: payins `PSE` | `BRE_B` | `NEQUI`; payouts `BRE_B` | `A2A` |
+  `SMART` (the API also accepts `TRANSFIYA` and `NEQUI`, enabled on request).
 - **`inlineCustomer`** (required on payins and payouts; payer or receiver):
   `{ name, idType, idNumber, email, phone }`, all required. `idType` ∈ `CO_CC`,
   `CO_CE`, `CO_NIT`, `PASSPORT`, `MXN_RFC`. `phone` must match `^\+573\d{9}$`.
@@ -78,7 +78,7 @@ is not in the organization's IP allowlist.
 | --- | --- | --- |
 | Collect money with your own UI | `POST /payins` (`PSE`, `BRE_B`, `NEQUI`) | [references/payins.md](references/payins.md) |
 | Collect money on a HelloPay-hosted page | `POST /payment-links` | [references/payment-links.md](references/payment-links.md) |
-| Send money to a Bre-B key | `POST /payouts` | [references/payouts.md](references/payouts.md) |
+| Send money to a Bre-B key or a bank account (A2A, Smart) | `POST /payouts` | [references/payouts.md](references/payouts.md) |
 | Learn the real outcome of a transaction | Webhooks (+ polling) | [references/webhooks.md](references/webhooks.md) |
 | Handle a 4xx or an `errorCode` | Error formats and codes | [references/errors.md](references/errors.md) |
 | Check balance or reconcile | `GET /ledger/*`, `POST /reports` | [references/api-catalog.md](references/api-catalog.md) |
