@@ -65,7 +65,9 @@
           {
             "group": "Send payments",
             "pages": [
-              "guides/how-to-create-first-payout"
+              "guides/how-to-create-first-payout",
+              "guides/payout-a2a",
+              "guides/payout-smart"
             ]
           }
         ]

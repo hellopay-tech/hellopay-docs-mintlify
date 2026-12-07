@@ -78,7 +78,8 @@ paths:
         Creates a payout that sends funds to a receiver. The response is the
         initial state (`PENDING` or `PROCESSING`), not the final result: confirm
         it with the `payout.confirmed`, `payout.declined`, or `payout.canceled`
-        webhook, or poll `GET /payouts/{id}`. For `BRE_B`, validate the
+        webhook, or poll `GET /payouts/{id}`. For `A2A` and `SMART`, see the
+        guides for supported banks and limits. For `BRE_B`, validate the
         destination with `GET /breb/keys/{keyString}` first. Your available
         balance must cover the amount plus fees.
       operationId: PayoutsController_createPayout
@@ -1109,6 +1110,33 @@ components:
           description: Bank account of the receiver
           allOf:
             - $ref: '#/components/schemas/TransfiyaAccountDto'
+    BankAccountPayoutDto:
+      type: object
+      description: Destination bank account for an `A2A` or `SMART` payout
+      properties:
+        bankCode:
+          type: string
+          description: >-
+            Receiver's bank. `A2A` supports `CO_BANCOLOMBIA`, `CO_BBVA`,
+            `CO_OCCIDENTE`, `CO_DAVIVIENDA`, `CO_MOVII`, `CO_POWWI`,
+            `CO_COINK`, and `CO_ALIANZA_FIDUCIARIA`. `SMART` also supports
+            `CO_NEQUI` and `CO_DAVIPLATA`.
+          example: CO_BANCOLOMBIA
+        accountType:
+          type: string
+          enum:
+            - SAVINGS
+            - CHECKING
+            - LOW_AMOUNT_DEPOSIT
+          example: SAVINGS
+        accountNumber:
+          type: string
+          description: Account number. For Nequi and Daviplata, the linked phone number
+          example: '1234567890'
+      required:
+        - bankCode
+        - accountType
+        - accountNumber
     CreatePayoutDto:
       type: object
       properties:
@@ -1128,10 +1156,15 @@ components:
         rail:
           type: string
           description: >-
-            Payout rail. `BRE_B` is the rail covered in the guides. `TRANSFIYA`
-            and `NEQUI` are also accepted; contact support before using them.
+            Payout rail. `BRE_B` sends to a Bre-B key. `A2A` sends to a bank
+            account in real time (supported banks only, 1,000 to 12,000,000
+            COP). `SMART` sends to a bank account and lets HelloPay pick
+            `BRE_B` or `A2A`. `TRANSFIYA` and `NEQUI` are also accepted;
+            contact support before using them.
           enum:
             - BRE_B
+            - A2A
+            - SMART
             - TRANSFIYA
             - NEQUI
           example: BRE_B
@@ -1158,6 +1191,14 @@ components:
           description: Required when `rail` is `NEQUI`
           allOf:
             - $ref: '#/components/schemas/NequiPayoutDto'
+        a2a:
+          description: Required when `rail` is `A2A`
+          allOf:
+            - $ref: '#/components/schemas/BankAccountPayoutDto'
+        smart:
+          description: Required when `rail` is `SMART`
+          allOf:
+            - $ref: '#/components/schemas/BankAccountPayoutDto'
       required:
         - amountInCents
         - currency
@@ -1201,9 +1242,22 @@ components:
           description: Payout rail
           enum:
             - BRE_B
+            - A2A
+            - SMART
             - TRANSFIYA
             - NEQUI
           example: BRE_B
+        assignedRail:
+          type: string
+          nullable: true
+          description: >-
+            For `SMART` payouts, the rail HelloPay chose (`BRE_B` or `A2A`).
+            `null` until the choice is made.
+          enum:
+            - BRE_B
+            - A2A
+            - null
+          example: null
         reference:
           type: string
           nullable: true
@@ -1243,7 +1297,9 @@ components:
           description: >-
             Destination details for the rail, for example `{ "keyString":
             "@alphamunKey01" }` for `BRE_B` (a `bank` field is added once
-            processing starts) or `{ "phone": "+573001234567" }` for `NEQUI`.
+            processing starts), `{ "phone": "+573001234567" }` for `NEQUI`, or
+            `{ "bankCode", "accountType", "accountNumber" }` for `A2A` and
+            `SMART`.
           additionalProperties: true
           example:
             keyString: '@alphamunKey01'
