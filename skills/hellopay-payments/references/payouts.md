@@ -139,11 +139,9 @@ Limitations: only Nequi, Daviplata, and the A2A banks; Nequi/Daviplata without
 a matching key are declined (no A2A fallback); A2A amount limits apply when it
 falls back to A2A. Use `BRE_B` or `A2A` directly to force a rail.
 
-Balance: Smart payouts are **not** checked at creation (no `400` for
-insufficient balance). The check runs asynchronously after the rail is chosen,
-against that rail's balance (`BRE_B` or `A2A` in `balanceByMethod` of
-`GET /ledger/balance`), not the total. If it does not cover amount + fees, the
-payout ends as `DECLINED`. Keep both `BRE_B` and `A2A` balances funded.
+Balance: checked asynchronously after the rail is chosen, against that rail's
+balance. Insufficient balance does not return `400`; the payout ends as
+`DECLINED`.
 
 ## Never pay twice
 

@@ -27,14 +27,8 @@ A Bre-B key is used only if it is active **and** points to the same bank and acc
   - **Nequi and Daviplata need a Bre-B key.** They have no A2A fallback. If the receiver has no key for that account, the payout is declined.
   - **A2A limits apply** when the payout falls back to A2A: from 1,000 COP to 12,000,000 COP.
   - **You do not choose the rail.** If you need a specific rail, use `BRE_B` or `A2A` directly.
-  - **The balance check is asynchronous.** See below.
+  - **The balance check is asynchronous.** It runs after HelloPay picks the rail, against that rail's balance. Insufficient balance does not fail the request with `400`: the payout ends as `DECLINED`.
 </Warning>
-
-### Balance check
-
-Unlike other payouts, a Smart payout is not checked against your balance when you create it, so it never fails with `400` for insufficient balance. HelloPay checks the balance after it picks the rail, against **that rail's balance** (`BRE_B` or `A2A` in `balanceByMethod` of [`GET /ledger/balance`](/api-reference/ledger/get-the-current-balance)), not your total balance.
-
-If that rail's balance does not cover the amount plus fees, the payout ends as `DECLINED`. Keep enough balance on both `BRE_B` and `A2A`, since you do not know in advance which one HelloPay will use.
 
 ## Create the payout
 
