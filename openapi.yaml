@@ -1254,7 +1254,8 @@ components:
           nullable: true
           description: >-
             For `SMART` payouts, the rail HelloPay chose (`BRE_B` or `A2A`).
-            `null` until the choice is made.
+            Always `null` in the `POST /payouts` response; set in webhooks and
+            later `GET /payouts/{id}` responses.
           enum:
             - BRE_B
             - A2A
