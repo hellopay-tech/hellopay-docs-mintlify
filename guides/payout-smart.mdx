@@ -15,15 +15,32 @@ HelloPay tries these strategies in order and uses the first one that applies:
 | Order | Strategy | Applies to | What HelloPay does |
 | --- | --- | --- | --- |
 | 1 | Bre-B account key | Nequi, Daviplata | Looks for a Bre-B key equal to the account number (for example `3001234567` or `@3001234567`) |
-| 2 | Bre-B holder key | The [A2A banks](/guides/payout-a2a#limitations) | Looks for a Bre-B key from the account number or the receiver's email or document |
-| 3 | A2A | The [A2A banks](/guides/payout-a2a#limitations) | Sends an A2A transfer to the account |
+| 2 | Bre-B holder key | The other [supported banks](#supported-banks) | Looks for a Bre-B key from the account number or the receiver's email or document |
+| 3 | A2A | The other [supported banks](#supported-banks) | Sends an A2A transfer to the account |
 
 A Bre-B key is used only if it is active **and** points to the same bank and account number you sent. A key that belongs to the receiver but points to another account is skipped, so the money always goes to the account in your request.
+
+## Supported banks
+
+The [A2A banks](/guides/payout-a2a#limitations), plus Nequi and Daviplata.
+
+| Bank | `bankCode` | Rails HelloPay can use |
+| --- | --- | --- |
+| Nequi | `CO_NEQUI` | Bre-B |
+| Daviplata | `CO_DAVIPLATA` | Bre-B |
+| Bancolombia | `CO_BANCOLOMBIA` | Bre-B, A2A |
+| BBVA | `CO_BBVA` | Bre-B, A2A |
+| Banco de Occidente | `CO_OCCIDENTE` | Bre-B, A2A |
+| Davivienda | `CO_DAVIVIENDA` | Bre-B, A2A |
+| Movii | `CO_MOVII` | Bre-B, A2A |
+| Powwi | `CO_POWWI` | Bre-B, A2A |
+| Coink | `CO_COINK` | Bre-B, A2A |
+| Alianza Fiduciaria | `CO_ALIANZA_FIDUCIARIA` | Bre-B, A2A |
 
 ## Limitations
 
 <Warning>
-  - **Supported banks only.** Nequi, Daviplata, and the [A2A banks](/guides/payout-a2a#limitations). A payout to any other bank is declined.
+  - **Supported banks only.** A payout to a bank that is not in the [list above](#supported-banks) is declined.
   - **Nequi and Daviplata need a Bre-B key.** They have no A2A fallback. If the receiver has no key for that account, the payout is declined.
   - **A2A limits apply** when the payout falls back to A2A: from 1,000 COP to 12,000,000 COP.
   - **You do not choose the rail.** If you need a specific rail, use `BRE_B` or `A2A` directly.
@@ -60,7 +77,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 | --- | --- | --- | --- |
 | `rail` | string | Yes | `SMART` |
 | `inlineCustomer` | object | Yes | The **receiver's** identity. Its `email` and `idNumber` are used to find Bre-B keys, so send the real values |
-| `smart.bankCode` | string | Yes | `CO_NEQUI`, `CO_DAVIPLATA`, or one of the A2A banks |
+| `smart.bankCode` | string | Yes | One of the [supported banks](#supported-banks) |
 | `smart.accountType` | string | Yes | `SAVINGS`, `CHECKING`, or `LOW_AMOUNT_DEPOSIT` |
 | `smart.accountNumber` | string | Yes | The receiver's account number. For Nequi and Daviplata, the phone number linked to the account |
 
@@ -74,9 +91,9 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
   "amount": 1000,
   "amountInCents": 100000,
   "currency": "COP",
-  "status": "PROCESSING",
+  "status": "PENDING",
   "rail": "SMART",
-  "assignedRail": "BRE_B",
+  "assignedRail": null,
   "reference": "OUT-2026-003",
   "errorCode": null,
   "resultAt": null,
@@ -88,6 +105,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 }
 ```
 
-- `rail` stays `SMART`. `assignedRail` shows the rail HelloPay chose (`BRE_B` or `A2A`). It is `null` until the choice is made.
+- `rail` stays `SMART`. `assignedRail` is always `null` in this first response, because HelloPay picks the rail afterwards.
+- The payout webhooks and later `GET /payouts/{id}` calls return `assignedRail` set to the chosen rail: `BRE_B` or `A2A`.
 - If the chosen rail declines, the payout ends as `DECLINED` with an `errorCode`.
 - Confirm the result with the [payout webhooks](/getting-started/webhooks) or by polling `GET /payouts/{id}`.
