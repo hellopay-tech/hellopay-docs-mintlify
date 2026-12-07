@@ -1074,17 +1074,6 @@ components:
           example: QR_CODE
       required:
         - keyType
-    NequiPayoutDto:
-      type: object
-      description: Destination Nequi account for a payout
-      properties:
-        phone:
-          type: string
-          description: Receiver's Nequi mobile number in `+573XXXXXXXXX` format
-          example: '+573001234567'
-          pattern: '^\+573\d{9}$'
-      required:
-        - phone
     TransfiyaAccountDto:
       type: object
       properties:
@@ -1168,14 +1157,14 @@ components:
             COP). `SMART` sends to a bank account and lets HelloPay pick
             `BRE_B` or `A2A`; its balance is checked asynchronously against
             the chosen rail's balance, so a shortfall ends as `DECLINED`
-            instead of `400`. `TRANSFIYA` and `NEQUI` are also accepted;
-            contact support before using them.
+            instead of `400`. To pay a Nequi account, use `SMART` (it routes
+            through Bre-B). `TRANSFIYA` is also accepted; contact support
+            before using it.
           enum:
             - BRE_B
             - A2A
             - SMART
             - TRANSFIYA
-            - NEQUI
           example: BRE_B
         reference:
           type: string
@@ -1196,10 +1185,6 @@ components:
           description: Required when `rail` is `TRANSFIYA`
           allOf:
             - $ref: '#/components/schemas/TransfiyaDto'
-        nequi:
-          description: Required when `rail` is `NEQUI`
-          allOf:
-            - $ref: '#/components/schemas/NequiPayoutDto'
         a2a:
           description: Required when `rail` is `A2A`
           allOf:
@@ -1254,7 +1239,6 @@ components:
             - A2A
             - SMART
             - TRANSFIYA
-            - NEQUI
           example: BRE_B
         assignedRail:
           type: string
@@ -1307,8 +1291,8 @@ components:
           description: >-
             Destination details for the rail, for example `{ "keyString":
             "@alphamunKey01" }` for `BRE_B` (a `bank` field is added once
-            processing starts), `{ "phone": "+573001234567" }` for `NEQUI`, or
-            `{ "bankCode", "accountType", "accountNumber" }` for `A2A` and
+            processing starts), or `{ "bankCode", "accountType",
+            "accountNumber" }` for `A2A` and
             `SMART`.
           additionalProperties: true
           example:

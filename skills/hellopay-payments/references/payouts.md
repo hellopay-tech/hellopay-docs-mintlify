@@ -2,7 +2,8 @@
 
 A **payout** sends funds from the organization's HelloPay balance to a receiver.
 Documented rails: `BRE_B` (to a Bre-B key), `A2A` and `SMART` (to a bank
-account). The API also accepts `TRANSFIYA` and `NEQUI`;
+account). Nequi is payin-only: to pay a Nequi account use `SMART` (routes via
+Bre-B). The API also accepts `TRANSFIYA`;
 those must be enabled by HelloPay support, so only use them if the user confirms
 they are enabled. Payouts are **asynchronous**: confirm the outcome via webhooks
 or polling.
@@ -22,12 +23,11 @@ or polling.
 | --- | --- | --- | --- |
 | `amountInCents` | integer | Yes | Minor units, ≥ 1. `100000` = 1,000 COP |
 | `currency` | string | Yes | `COP` |
-| `rail` | string | Yes | `BRE_B` (or `TRANSFIYA` / `NEQUI` when enabled) |
+| `rail` | string | Yes | `BRE_B`, `A2A`, `SMART` (or `TRANSFIYA` when enabled) |
 | `reference` | string | Yes | Your payout id; echoed in responses and webhooks; **not unique** |
 | `inlineCustomer` | object | Yes | **Receiver** `{ name, idType, idNumber, email, phone }`, all required |
 | `breb` | object | When `rail=BRE_B` | `{ keyString }` |
 | `transfiya` | object | When `rail=TRANSFIYA` | Exactly one of `keyString` or `account: { bank, bankAccountNumber, customerDocumentNumber }` |
-| `nequi` | object | When `rail=NEQUI` | `{ phone }` in `+573XXXXXXXXX` format |
 | `a2a` | object | When `rail=A2A` | `{ bankCode, accountType, accountNumber }` |
 | `smart` | object | When `rail=SMART` | `{ bankCode, accountType, accountNumber }` |
 
@@ -106,7 +106,8 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 
 - `status: "PENDING"` = accepted, **not** final.
 - `targetData` = the destination, without a wrapper object (`{ keyString }` for
-  Bre-B, gaining `bank` once processing starts; `{ phone }` for Nequi).
+  Bre-B, gaining `bank` once processing starts; `{ bankCode, accountType,
+  accountNumber }` for A2A and Smart).
 - Payouts use `targetData`, never `sourceData`.
 
 ## A2A payouts (bank account)
@@ -166,5 +167,5 @@ only create a new payout if none exists.
 ## Common payout error codes
 
 `BRE_B_KEY_NOT_FOUND`, `TRANSFIYA_KEY_NOT_FOUND`, `TRANSFIYA_DECLINED`,
-`NEQUI_PAYOUT_REJECTED`, `PAYOUT_DECLINED`, `SANDBOX_DECLINED`. See
+`PAYOUT_DECLINED`, `SANDBOX_DECLINED`. See
 [errors.md](errors.md).

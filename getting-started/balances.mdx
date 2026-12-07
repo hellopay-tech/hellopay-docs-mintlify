@@ -48,7 +48,7 @@ A swap moves available funds from one rail's balance to another, for example fro
 | --- | --- | --- |
 | Bre-B | Bre-B | A2A |
 | PSE | Nothing (PSE has no payouts) | Every payout rail |
-| Nequi | Nothing | Every payout rail |
+| Nequi | Nothing (Nequi is payin only) | Every payout rail |
 
 You can arrange swaps with [support](mailto:support@hellopay.com.co) in two ways:
 
@@ -66,6 +66,10 @@ Settlement time depends on the payin rail and on whether the funds need a swap. 
 | **Bre-B** | Real time | Real time for Bre-B payouts. A2A: T+0 if confirmed before 12:00 PM, else T+1 |
 | **PSE** | T+0 if confirmed before 12:00 PM, else T+1 | T+0 if confirmed before 12:00 PM, else T+1 (swap included) |
 | **Nequi** | T+1 | T+2 (settlement plus a swap) |
+
+<Note>
+  Nequi is a payin-only rail. To pay **to** a Nequi account, use a [Smart payout](/guides/payout-smart): it sends through Bre-B, so it spends your `BRE_B` balance.
+</Note>
 
 <Tip>
   Bre-B payins are the fastest way to fund Bre-B payouts: no settlement wait and no swap. If you pay out with A2A or Smart, ask support to set up automatic swaps so settled funds are moved without a request.
