@@ -141,8 +141,8 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
   }'
 ```
 
-Returns `status: "PENDING"` and `targetData: { keyString }`. The balance must
-cover amount + fees. Confirm via `payout.confirmed` / `payout.declined` /
+Returns `status: "PENDING"` and `targetData: { keyString }`. The `BRE_B`
+balance (each payout rail spends only its own balance) must cover amount + fees. Confirm via `payout.confirmed` / `payout.declined` /
 `payout.canceled`. See [references/payouts.md](references/payouts.md).
 
 ### 3. Create a payment link

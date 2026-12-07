@@ -8,6 +8,28 @@ keywords: ["balance", "balanceByMethod", "settlement", "swap", "T+1", "unsettled
 
 Your HelloPay balance is not one pool. It is split **by rail**: each payin rail settles into its own balance, and each payout rail can only spend its own balance. To pay out with funds collected on a different rail, you need a **swap**.
 
+<Visibility for="humans">
+  <Frame>
+    <img className="block dark:hidden" src="/images/balances-swaps-light.png" alt="Payin rails settle into their own balances: Bre-B in real time, PSE at T+0 or T+1, Nequi at T+1. The BRE_B balance pays Bre-B payouts with no swap. PSE, Nequi, and Bre-B funds for A2A go through a swap (T+0 or T+1, on request or automatic) to reach A2A or Bre-B payouts." />
+    <img className="hidden dark:block" src="/images/balances-swaps-dark.png" alt="Payin rails settle into their own balances: Bre-B in real time, PSE at T+0 or T+1, Nequi at T+1. The BRE_B balance pays Bre-B payouts with no swap. PSE, Nequi, and Bre-B funds for A2A go through a swap (T+0 or T+1, on request or automatic) to reach A2A or Bre-B payouts." />
+  </Frame>
+</Visibility>
+
+<Visibility for="agents">
+```mermaid
+flowchart LR
+    BP["Bre-B payins"] -->|"real time"| BB["BRE_B balance"]
+    PP["PSE payins"] -->|"T+0 or T+1"| PB["PSE balance"]
+    NP["Nequi payins"] -->|"T+1"| NB["NEQUI balance"]
+    BB -->|"no swap"| BO["Bre-B payouts"]
+    BB --> S["Swap: T+0 or T+1"]
+    PB --> S
+    NB --> S
+    S --> AO["A2A payouts"]
+    S --> BO
+```
+</Visibility>
+
 ## How balances work
 
 - **Per rail.** `GET /ledger/balance` returns your totals and a `balanceByMethod` list with one entry per rail (`PSE`, `BRE_B`, `NEQUI`, `A2A`, ...). The totals are the sum of the rails.
@@ -33,16 +55,16 @@ You can arrange swaps with [support](mailto:support@hellopay.com.co) in two ways
 - **On request.** Ask support each time you need funds moved.
 - **Automatic.** Agree standing instructions with support (for example, "move all settled PSE funds to A2A") so you do not have to ask every time.
 
-A swap completes **T+0 or T+1**, depending on the time of day it is requested.
+Funds confirmed **before 12:00 PM** (Colombia time) are swapped the same day (T+0). Later ones are swapped the next business day (T+1).
 
 ## Settlement times
 
-Settlement time depends on the payin rail and on whether the funds need a swap. Times are in business days (T = the day the payin is confirmed).
+Settlement time depends on the payin rail and on whether the funds need a swap. Times are in business days (T = the day the payin is confirmed). The 12:00 PM cutoff is Colombia time.
 
 | Payin rail | Settles to its own rail | Final settlement to a payout rail |
 | --- | --- | --- |
-| **Bre-B** | Real time | Real time for Bre-B payouts. T+0 or T+1 for A2A (after a swap) |
-| **PSE** | T+0 or T+1, depending on when the payin was confirmed | T+0 or T+1, including the swap |
+| **Bre-B** | Real time | Real time for Bre-B payouts. A2A: T+0 if confirmed before 12:00 PM, else T+1 |
+| **PSE** | T+0 if confirmed before 12:00 PM, else T+1 | T+0 if confirmed before 12:00 PM, else T+1 (swap included) |
 | **Nequi** | T+1 | T+2 (settlement plus a swap) |
 
 <Tip>

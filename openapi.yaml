@@ -53,7 +53,9 @@ paths:
         - Ledger
   /ledger/balance:
     get:
-      description: Retrieves the current balance.
+      description: >-
+        Retrieves the current balance: totals plus `balanceByMethod`, the
+        balance of each rail. Each payout rail spends only its own balance.
       operationId: LedgerController_getBalance
       parameters: []
       responses:
@@ -80,8 +82,9 @@ paths:
         it with the `payout.confirmed`, `payout.declined`, or `payout.canceled`
         webhook, or poll `GET /payouts/{id}`. For `A2A` and `SMART`, see the
         guides for supported banks and limits. For `BRE_B`, validate the
-        destination with `GET /breb/keys/{keyString}` first. Your available
-        balance must cover the amount plus fees.
+        destination with `GET /breb/keys/{keyString}` first. The available
+        balance of the payout's rail (not your total balance) must cover the
+        amount plus fees. Funds on other rails need a swap first.
       operationId: PayoutsController_createPayout
       parameters: []
       requestBody:
@@ -1147,7 +1150,8 @@ components:
           type: integer
           description: >-
             Amount to send in cents (COP minor units). `100000` = 1,000 COP.
-            Your available balance must cover the amount plus fees.
+            The available balance of the payout's rail must cover the amount
+            plus fees.
           example: 100000
           minimum: 1
         currency:

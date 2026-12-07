@@ -31,8 +31,9 @@ or polling.
 | `a2a` | object | When `rail=A2A` | `{ bankCode, accountType, accountNumber }` |
 | `smart` | object | When `rail=SMART` | `{ bankCode, accountType, accountNumber }` |
 
-The available balance must cover the amount plus fees, or the request fails with
-`400`. Check it with `GET /ledger/balance`.
+The available balance **of the payout's rail** (not the total) must cover the
+amount plus fees, or the request fails with `400`. Check `balanceByMethod` in
+`GET /ledger/balance`; funds on other rails need a swap (see below).
 
 ## Bre-B payout flow
 
@@ -149,7 +150,8 @@ balance. Insufficient balance does not return `400`; the payout ends as
 The balance is split by rail (`balanceByMethod` in `GET /ledger/balance`). A
 payout spends only its own rail's available balance. Moving funds between rails
 is a **swap**, arranged with support on request or as standing automatic
-instructions; it completes T+0 or T+1. Settlement (business days):
+instructions; funds confirmed before 12:00 PM Colombia time are swapped the
+same day (T+0), later ones T+1. Settlement (business days):
 
 - Bre-B payin: real time; Bre-B payouts need no swap; A2A needs a swap (T+0/T+1).
 - PSE payin: T+0 or T+1 to PSE; no PSE payouts, so it needs a swap; final T+0 or T+1.
