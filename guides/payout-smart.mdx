@@ -10,6 +10,14 @@ A **Smart** payout takes a bank account, like [A2A](/guides/payout-a2a), and let
 
 ## How HelloPay picks the rail
 
+<Visibility for="humans">
+  <Frame>
+    <img className="block dark:hidden" src="/images/smart-payout-flow-light.png" alt="Smart payout flow: unsupported banks are declined; a matching Bre-B key sends with Bre-B; otherwise Nequi and Daviplata are declined and other banks send with A2A; if the chosen rail's balance is not enough the payout is declined, else it is processing via that rail." />
+    <img className="hidden dark:block" src="/images/smart-payout-flow-dark.png" alt="Smart payout flow: unsupported banks are declined; a matching Bre-B key sends with Bre-B; otherwise Nequi and Daviplata are declined and other banks send with A2A; if the chosen rail's balance is not enough the payout is declined, else it is processing via that rail." />
+  </Frame>
+</Visibility>
+
+<Visibility for="agents">
 ```mermaid
 flowchart LR
     A["POST /payouts<br/>rail: SMART"] --> B{"Supported<br/>bank?"}
@@ -24,6 +32,7 @@ flowchart LR
     E -->|"Yes"| S["PROCESSING<br/>via the chosen rail"]
     E -->|"No"| X
 ```
+</Visibility>
 
 HelloPay tries these strategies in order and uses the first one that applies:
 
