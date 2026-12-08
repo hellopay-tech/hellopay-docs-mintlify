@@ -6,7 +6,30 @@ icon: "wand-magic-sparkles"
 keywords: ["payout", "SMART", "smart routing", "rail selection", "assignedRail", "Bre-B", "A2A", "POST /payouts"]
 ---
 
+import { SequenceFlow } from "/snippets/flows.jsx";
+
 A **Smart** payout takes a bank account, like [A2A](/guides/payout-a2a), and lets HelloPay choose how to send it. It is also the way to pay a **Nequi** account: Nequi is a payin-only rail, and Smart sends to it through Bre-B. You send one request, and HelloPay routes it through Bre-B or A2A.
+
+## How it works
+
+<Visibility for="humans">
+  <SequenceFlow
+    title="Smart payout"
+    steps={[
+      { actor: "Your server", title: "Create the payout with the receiver's bank account", detail: "POST /payouts", icon: "server" },
+      { actor: "HelloPay", title: "Returns PENDING with no rail assigned yet", detail: "assignedRail: null", icon: "hourglass-half" },
+      { actor: "HelloPay", title: "Looks for a matching Bre-B key, else falls back to A2A", detail: "BRE_B | A2A", icon: "wand-magic-sparkles" },
+      { actor: "HelloPay", title: "Checks that rail's balance and sends the funds", detail: "PROCESSING", icon: "paper-plane" },
+      { actor: "HelloPay", title: "Sends the final webhook with the chosen rail", detail: "payout.confirmed", icon: "bell" },
+    ]}
+  />
+</Visibility>
+
+1. Send `POST /payouts` with `rail: "SMART"` and the receiver's account in `smart`.
+2. HelloPay returns the payout with `status: "PENDING"` and `assignedRail: null`.
+3. HelloPay picks the rail: Bre-B if it finds an active key for that exact account, A2A otherwise.
+4. HelloPay checks the chosen rail's balance and sends the payout. If the balance is not enough, the payout ends as `DECLINED`.
+5. HelloPay sends `payout.confirmed`, `payout.declined`, or `payout.canceled`, with `assignedRail` set to `BRE_B` or `A2A`.
 
 ## How HelloPay picks the rail
 

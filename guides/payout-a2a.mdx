@@ -6,9 +6,23 @@ icon: "building-columns"
 keywords: ["payout", "A2A", "account to account", "bank transfer", "bankCode", "accountNumber", "accountType", "POST /payouts"]
 ---
 
+import { SequenceFlow } from "/snippets/flows.jsx";
+
 An **A2A** (account-to-account) payout sends money from your HelloPay balance straight to a bank account, using the bank, account type, and account number. Use it when the receiver has no Bre-B key, or when you only have their account details.
 
 ## How it works
+
+<Visibility for="humans">
+  <SequenceFlow
+    title="A2A payout"
+    steps={[
+      { actor: "Your server", title: "Create the payout with the receiver's bank account", detail: "POST /payouts", icon: "server" },
+      { actor: "HelloPay", title: "Debits your A2A balance and sends the transfer in real time", detail: "PENDING → PROCESSING", icon: "building-columns" },
+      { actor: "Receiver's bank", title: "Credits the account, or rejects the transfer", icon: "landmark" },
+      { actor: "HelloPay", title: "Sends the final webhook", detail: "payout.confirmed", icon: "bell" },
+    ]}
+  />
+</Visibility>
 
 1. Send `POST /payouts` with `rail: "A2A"` and the receiver's account in `a2a`.
 2. HelloPay returns the payout with `status: "PENDING"` and sends it in real time.
