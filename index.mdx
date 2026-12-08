@@ -90,7 +90,7 @@ Before you switch from the sandbox to production, check that:
 - [ ] You use a **production** API key and base URL, stored on your backend only. If your organization has an IP allowlist, your production IPs are on it.
 - [ ] Your production **webhook** verifies its authentication header, replies `2xx` within 30 seconds, and deduplicates events.
 - [ ] Orders are fulfilled only on a final status (`payin.confirmed` or `paymentlink.completed`), never from the create response or the `callbackUrl` redirect.
-- [ ] Timed-out create requests are looked up by `reference` before any retry.
+- [ ] Create requests send an [`X-Idempotency-Key`](/getting-started/idempotency), and retries resend the same key.
 - [ ] Every flow you use passed the [sandbox test plan](/getting-started/sandbox#suggested-test-plan).
 
 Then make one small real payin and payout to confirm the setup end to end.

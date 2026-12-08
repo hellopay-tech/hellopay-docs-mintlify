@@ -23,7 +23,8 @@ absent (`401` with a missing key, `403`, `"Insufficient balance"`).
 | `401` | `"Unauthorized"` = missing `X-API-Key`; `"Invalid API key"` = wrong or revoked key | Check key and environment |
 | `403` | IP not in the organization's allowlist | Call from an allowed IP |
 | `404` | Resource not found or not owned by the organization | Check the id |
-| `500` | Unexpected server error | Look up by `reference` before retrying |
+| `422` | `errorCode: IDEMPOTENCY_KEY_REUSED`: the idempotency key was used with another body | Use a new key for a new transaction |
+| `500` | Unexpected server error | Retry with the same `X-Idempotency-Key` |
 
 ## Validation rules that commonly fail
 
@@ -53,6 +54,18 @@ Treat the list as open; map unknown codes to a generic failure.
 
 ## Retries
 
-There is no idempotency key and `reference` is not unique. After a timeout or
-`5xx` on a create call, search `GET /payins?reference=...` or
-`GET /payouts?reference=...` and only create again if nothing exists.
+Send `X-Idempotency-Key` on `POST /payins` and `POST /payouts`: 1–255
+printable ASCII characters, unique per transaction (use a UUID stored with the
+order before the first attempt). After a timeout or `5xx`, resend the same
+request with the same key.
+
+| Response | Meaning |
+| --- | --- |
+| `201` | Created by this request |
+| `200` + `Idempotent-Replayed: true` | Created earlier with this key and the same body; the body is its current state |
+| `400` `INVALID_IDEMPOTENCY_KEY` | Malformed key |
+| `422` `IDEMPOTENCY_KEY_REUSED` | Key already used with a different body; nothing created |
+
+Keys are per organization and never expire. Failed requests store nothing, so a
+retry after a `4xx` runs again. Without a key, `reference` is not unique: search
+`GET /payins?reference=...` or `GET /payouts?reference=...` before creating again.

@@ -35,9 +35,10 @@ through **webhooks** (preferred) or by **polling**.
    webhooks return `amount` in **pesos** (`amountInCents / 100`).
 4. Never fulfill an order from the create response or the `callbackUrl`
    redirect. Only from a final status (`CONFIRMED`) or `paymentlink.completed`.
-5. `reference` is **not unique** and there is **no idempotency key**. Before
-   retrying a create that timed out, search `GET /payins?reference=...` or
-   `GET /payouts?reference=...`.
+5. Send an **`X-Idempotency-Key`** header (a UUID stored with the order) on
+   `POST /payins` and `POST /payouts`, and resend the **same key** on retries.
+   A replay returns `200` with `Idempotent-Replayed: true` and the original
+   transaction. `reference` is **not unique**.
 6. The API **rejects unknown fields** (`400`). Send only documented fields; for
    example, never send a `nequi` object on a payin.
 7. Call HelloPay from the backend only. Keep the key in `HELLOPAY_API_KEY`.
@@ -226,6 +227,6 @@ backend and set `HELLOPAY_API_KEY`.
 4. For PSE and Bre-B, poll until `sourceData` is ready before showing it to the payer.
 5. Configure a webhook with an auth header; verify it, reply `2xx` fast, process
    idempotently, and never move a final status back to `PROCESSING`.
-6. Before retrying a timed-out create, look it up by `reference`.
+6. Retry a timed-out create with the same `X-Idempotency-Key`.
 7. Test confirmed / declined / canceled with the sandbox `idNumber` values.
 8. Go live with the production base URL and a production key.

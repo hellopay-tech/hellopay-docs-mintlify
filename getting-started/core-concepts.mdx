@@ -2,7 +2,7 @@
 title: "Core concepts"
 description: "Rules shared by every HelloPay endpoint: amounts in cents, the async status lifecycle, rails, references, polling, and the inlineCustomer object."
 icon: "shapes"
-keywords: ["amountInCents", "status", "lifecycle", "async", "polling", "reference", "idempotency", "inlineCustomer", "rail"]
+keywords: ["amountInCents", "status", "lifecycle", "async", "polling", "reference", "idempotency", "X-Idempotency-Key", "inlineCustomer", "rail"]
 ---
 
 import { LifecycleFlow } from "/snippets/flows.jsx";
@@ -99,8 +99,10 @@ Every payin and payout needs `inlineCustomer`. It is the **payer** for payins an
 
 `reference` is your own identifier. HelloPay echoes it in responses and webhooks, so use it to match events to your orders.
 
+HelloPay does **not** enforce unique references. To retry a create request safely, send an [`X-Idempotency-Key`](/getting-started/idempotency) header and resend the same key on every retry: HelloPay returns the transaction the first request created instead of creating a second one.
+
 <Warning>
-  HelloPay does **not** enforce unique references and has no idempotency-key header. If a create request times out, do not retry it blindly. First search with `GET /payins?reference=...` or `GET /payouts?reference=...`, and only create the transaction again if nothing was found.
+  Without an idempotency key, do not retry a timed-out create blindly. First search with `GET /payins?reference=...` or `GET /payouts?reference=...`, and only create the transaction again if nothing was found.
 </Warning>
 
 ## `callbackUrl` is not proof of payment

@@ -2,7 +2,7 @@
 title: "Errors"
 description: "HTTP error format for HelloPay API requests and the errorCode values that explain declined or canceled payins and payouts."
 icon: "triangle-exclamation"
-keywords: ["errors", "400", "401", "403", "404", "500", "errorCode", "validation", "declined", "VENDOR_REJECTED"]
+keywords: ["errors", "400", "401", "403", "404", "422", "500", "errorCode", "validation", "declined", "VENDOR_REJECTED", "IDEMPOTENCY_KEY_REUSED"]
 ---
 
 HelloPay reports problems in two places:
@@ -59,7 +59,10 @@ Failed requests return JSON with `statusCode` and `message`:
 | `401` | `message: "Unauthorized"` when the `X-API-Key` header is missing, `"Invalid API key"` when the key is wrong or revoked | Check the key and the environment |
 | `403` | IP address not in your organization's allowlist | Call from an allowed IP |
 | `404` | The resource does not exist or belongs to another organization | Check the ID |
-| `500` | Unexpected server error | Check whether the transaction was created (`GET /payins?reference=...`) before you retry |
+| `422` | `errorCode: IDEMPOTENCY_KEY_REUSED`: the [`X-Idempotency-Key`](/getting-started/idempotency) was already used with a different body | Send a new key for a new transaction |
+| `500` | Unexpected server error | Retry with the same `X-Idempotency-Key`. Without one, check whether the transaction was created (`GET /payins?reference=...`) before you retry |
+
+An invalid `X-Idempotency-Key` returns `400` with `errorCode: INVALID_IDEMPOTENCY_KEY`. See [Idempotency](/getting-started/idempotency).
 
 <Warning>
   The API rejects unknown fields. For example, sending a `nequi` object in a Nequi payin returns `400`. Only send the fields documented for each endpoint.

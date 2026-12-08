@@ -50,6 +50,7 @@
               "getting-started/webhooks",
               "getting-started/balances",
               "getting-started/errors",
+              "getting-started/idempotency",
               "getting-started/ai-skill"
             ]
           },
@@ -169,7 +170,7 @@
       "Send amounts as integer amountInCents (100000 = 1,000 COP). Responses and webhooks return amount in pesos.",
       "Payins and payouts are asynchronous: the create response (status PENDING) is never the final result. Confirm with webhooks or by polling GET /payins/{id} or GET /payouts/{id}.",
       "PSE pseUrl and Bre-B keyString/qrString are null at creation; poll until they are set. Nequi needs no polling for source data.",
-      "reference is not unique and there is no idempotency key: look up GET /payins?reference=... before retrying a create.",
+      "Send an X-Idempotency-Key header (for example a UUID, stored with the order) on POST /payins and POST /payouts, and resend the same key on retries: a replay returns 200 with Idempotent-Replayed: true and the original transaction. reference is not unique.",
       "For payment links, treat paymentlink.completed and paymentlink.expired as the source of truth.",
       "For a complete integration workflow, install the agent skill: npx skills add hellopay-tech/hellopay-docs-mintlify --skill hellopay-payments"
     ]

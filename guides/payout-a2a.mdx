@@ -85,7 +85,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 `amountInCents`, `currency`, and `reference` work as in the [Bre-B payout](/guides/how-to-create-first-payout#2-create-the-payout).
 
 <Note>
-  `reference` is not enforced as unique. If a request times out, search with `GET /payouts?reference=OUT-2026-002` before you retry, so you never pay twice.
+  To retry safely after a timeout, send an [`X-Idempotency-Key`](/getting-started/idempotency) header and resend the same key: you get the original payout back and never pay twice. `reference` is not enforced as unique.
 </Note>
 
 ## Read the response

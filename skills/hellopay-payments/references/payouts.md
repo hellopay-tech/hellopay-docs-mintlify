@@ -160,9 +160,10 @@ same day (T+0), later ones T+1. Settlement (business days):
 
 ## Never pay twice
 
-There is no idempotency key and `reference` is not unique. If `POST /payouts`
-times out or returns `5xx`, call `GET /payouts?reference=OUT-2026-001` first and
-only create a new payout if none exists.
+Send `X-Idempotency-Key` (a UUID stored with the payout) and resend the same key
+if `POST /payouts` times out or returns `5xx`: HelloPay returns the original
+payout (`200`, `Idempotent-Replayed: true`) instead of creating a second one.
+`reference` is not unique. See `errors.md` → Retries.
 
 ## Common payout error codes
 

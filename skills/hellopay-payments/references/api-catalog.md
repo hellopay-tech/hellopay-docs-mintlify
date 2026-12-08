@@ -88,5 +88,5 @@ files, fileUrls, organizationId, createdAt }`.
 - Status: `PENDING` → `PROCESSING` → `CONFIRMED` | `DECLINED` | `CANCELED`
   (payins, payouts); `PENDING` → `COMPLETED` | `EXPIRED` (payment links).
 - `reference` correlates transactions and webhooks to your records. It is not
-  unique; there is no idempotency-key header.
+  unique; use the `X-Idempotency-Key` header to make creates safe to retry.
 - Unknown request fields are rejected with `400`.

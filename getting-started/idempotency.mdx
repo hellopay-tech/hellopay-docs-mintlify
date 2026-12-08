@@ -1,0 +1,101 @@
+---
+title: "Idempotency"
+description: "Send an X-Idempotency-Key header when you create a payin or payout, so a retry after a timeout returns the original transaction instead of creating a second one."
+icon: "repeat"
+keywords: ["idempotency", "X-Idempotency-Key", "Idempotent-Replayed", "retry", "timeout", "duplicate", "IDEMPOTENCY_KEY_REUSED", "INVALID_IDEMPOTENCY_KEY"]
+---
+
+A create request can time out after HelloPay has already created the transaction. If you retry it, you could charge or pay twice. To prevent that, send an `X-Idempotency-Key` header on `POST /payins` and `POST /payouts`, and send the **same key** when you retry.
+
+When HelloPay receives a key it has already stored for your organization, it does nothing new: no second transaction, no second balance hold, and no second call to the bank or payment network. It returns the transaction the first request created.
+
+## Send the key
+
+Generate a unique key, such as a UUID, for each transaction you want to create, and store it with your order **before** you send the request. Reuse that key on every retry of the same request.
+
+<CodeGroup>
+```bash cURL
+curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+  --header 'X-API-Key: YOUR_API_KEY' \
+  --header 'X-Idempotency-Key: 5f0c2a8e-7d1b-4c3e-9a64-2b8f1e0d7c55' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "amountInCents": 5000000,
+    "currency": "COP",
+    "rail": "BRE_B",
+    "reference": "OUT-2026-001",
+    "inlineCustomer": {
+      "name": "John Doe",
+      "idType": "CO_CC",
+      "idNumber": "1000000001",
+      "email": "john.doe@example.com",
+      "phone": "+573001234567"
+    },
+    "breb": { "keyString": "@alphamunKey01" }
+  }'
+```
+
+```typescript TypeScript
+// Create the key once per payout and save it with the order before the first attempt.
+const idempotencyKey = order.idempotencyKey ?? crypto.randomUUID();
+
+const res = await fetch("https://api.stg.hellopay.com.co/payouts", {
+  method: "POST",
+  headers: {
+    "X-API-Key": process.env.HELLOPAY_API_KEY!,
+    "X-Idempotency-Key": idempotencyKey,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(payout),
+});
+
+// 201: created now. 200 with Idempotent-Replayed: true: created by an earlier attempt.
+const replayed = res.headers.get("Idempotent-Replayed") === "true";
+```
+</CodeGroup>
+
+The header is optional. Requests without it behave as before.
+
+## Responses
+
+| Status | When | Body |
+| --- | --- | --- |
+| `201` | First request with this key | The new payin or payout |
+| `200` with `Idempotent-Replayed: true` | The key was already used with the **same** body | The transaction the first request created, in its **current** state, as returned by `GET /payins/{id}` or `GET /payouts/{id}` |
+| `400` `INVALID_IDEMPOTENCY_KEY` | The key is empty, longer than 255 characters, or has characters other than printable ASCII | Error |
+| `422` `IDEMPOTENCY_KEY_REUSED` | The key was already used with a **different** body | Error. Nothing is created |
+
+Because a replay returns the current state, its `status` can already be `PROCESSING`, `CONFIRMED`, or a final status. Handle it like the response to `GET /payins/{id}` or `GET /payouts/{id}`.
+
+<CodeGroup>
+```json 422 IDEMPOTENCY_KEY_REUSED
+{
+  "statusCode": 422,
+  "error": "Unprocessable Entity",
+  "errorCode": "IDEMPOTENCY_KEY_REUSED",
+  "message": "X-Idempotency-Key was already used with a different request body"
+}
+```
+
+```json 400 INVALID_IDEMPOTENCY_KEY
+{
+  "statusCode": 400,
+  "error": "Bad Request",
+  "errorCode": "INVALID_IDEMPOTENCY_KEY",
+  "message": "X-Idempotency-Key must be 1 to 255 printable ASCII characters"
+}
+```
+</CodeGroup>
+
+## Rules
+
+- **Format**: 1 to 255 printable ASCII characters. A UUID is a good choice.
+- **Scope**: per organization, checked separately for payins and payouts. The same key in two organizations creates two transactions. Use a new key for each transaction you create.
+- **Lifetime**: keys never expire. A key always returns the transaction it created, however late the retry.
+- **Same request**: HelloPay compares the JSON body after validation. The order of fields and whitespace do not matter, but any changed value does, and returns `422`.
+- **Failed requests are not stored**: if the first request failed (for example a `400`, or a `500` before anything was created), retrying with the same key runs the request again.
+- **Concurrent requests**: if two requests with the same key arrive at the same time, exactly one transaction is created. The other request receives the `200` replay, or `422` if its body differs.
+
+<Tip>
+  Without a key, look up a timed-out create with `GET /payins?reference=...` or `GET /payouts?reference=...` before you retry. `reference` is not enforced as unique.
+</Tip>
