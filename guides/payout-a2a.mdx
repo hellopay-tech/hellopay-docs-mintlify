@@ -34,6 +34,7 @@ An **A2A** (account-to-account) payout sends money from your HelloPay balance st
   - **Supported banks only.** A2A works only for the banks below. For any other bank, use [Bre-B](/guides/how-to-create-first-payout) or [Smart](/guides/payout-smart).
   - **Amount limits.** From 1,000 COP to 12,000,000 COP per payout (`amountInCents` from `100000` to `1200000000`).
   - **Needs an A2A balance.** A2A payouts spend only your `A2A` balance. Fund it with a [swap](/getting-started/balances#swaps) from the rail you collect on.
+  - **The receiver's document must match the account holder.** The receiving bank checks `inlineCustomer.idType` and `inlineCustomer.idNumber` against the owner of the account. If either is wrong, for example `CO_CC` for an account owned by a company with a `CO_NIT`, the bank rejects the transfer and the payout ends as `DECLINED`.
   - **No pre-validation.** There is no lookup endpoint for bank accounts, so HelloPay cannot show you the account holder before sending. A wrong account number or type ends as `DECLINED`. Check the details with the receiver before you pay.
 </Warning>
 
@@ -77,12 +78,18 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `rail` | string | Yes | `A2A` |
-| `inlineCustomer` | object | Yes | The **receiver's** identity. It should match the account holder |
+| `inlineCustomer` | object | Yes | The **receiver's** identity. It must match the account holder |
+| `inlineCustomer.idType` | string | Yes | The account holder's document type, such as `CO_CC` for a person or `CO_NIT` for a company. The receiving bank checks it |
+| `inlineCustomer.idNumber` | string | Yes | The account holder's document number, digits only. The receiving bank checks it |
 | `a2a.bankCode` | string | Yes | One of the supported banks above |
 | `a2a.accountType` | string | Yes | `SAVINGS`, `CHECKING`, or `LOW_AMOUNT_DEPOSIT` |
 | `a2a.accountNumber` | string | Yes | The receiver's account number, digits only |
 
 `amountInCents`, `currency`, and `reference` work as in the [Bre-B payout](/guides/how-to-create-first-payout#2-create-the-payout).
+
+<Warning>
+  Send the document type and number of the **account owner**, not of the person who asked for the payment or of your own customer record if they differ. The receiving bank compares them with the account holder and rejects the transfer if they do not match.
+</Warning>
 
 <Note>
   To retry safely after a timeout, send an [`X-Idempotency-Key`](/getting-started/idempotency) header and resend the same key: you get the original payout back and never pay twice. `reference` is not enforced as unique.
