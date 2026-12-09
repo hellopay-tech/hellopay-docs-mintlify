@@ -126,7 +126,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 | `rail` | string | Yes | `SMART` |
 | `inlineCustomer` | object | Yes | The **receiver's** identity. It must match the account holder. Its `email` and `idNumber` are used to find Bre-B keys, so send the real values |
 | `inlineCustomer.idType` | string | Yes | The account holder's document type, such as `CO_CC` for a person or `CO_NIT` for a company. The receiving bank checks it on A2A |
-| `inlineCustomer.idNumber` | string | Yes | The account holder's document number, digits only. The receiving bank checks it on A2A |
+| `inlineCustomer.idNumber` | string | Yes | The account holder's document number. The receiving bank checks it on A2A |
 | `smart.bankCode` | string | Yes | One of the [supported banks](#supported-banks) |
 | `smart.accountType` | string | Yes | `SAVINGS`, `CHECKING`, or `LOW_AMOUNT_DEPOSIT` |
 | `smart.accountNumber` | string | Yes | The receiver's account number. For Nequi and Daviplata, the phone number linked to the account |

@@ -80,7 +80,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 | `rail` | string | Yes | `A2A` |
 | `inlineCustomer` | object | Yes | The **receiver's** identity. It must match the account holder |
 | `inlineCustomer.idType` | string | Yes | The account holder's document type, such as `CO_CC` for a person or `CO_NIT` for a company. The receiving bank checks it |
-| `inlineCustomer.idNumber` | string | Yes | The account holder's document number, digits only. The receiving bank checks it |
+| `inlineCustomer.idNumber` | string | Yes | The account holder's document number. The receiving bank checks it |
 | `a2a.bankCode` | string | Yes | One of the supported banks above |
 | `a2a.accountType` | string | Yes | `SAVINGS`, `CHECKING`, or `LOW_AMOUNT_DEPOSIT` |
 | `a2a.accountNumber` | string | Yes | The receiver's account number, digits only |
