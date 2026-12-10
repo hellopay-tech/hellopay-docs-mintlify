@@ -4,7 +4,7 @@ Validate the integration before going live. The sandbox uses the same requests
 and responses as production but **moves no real money** and does not connect to
 PSE, Bre-B, or Nequi. It simulates their async behavior and webhooks.
 
-**Base URL:** `https://api.stg.hellopay.com.co`
+**Base URL:** `https://api-stg.hellopay.com.co`
 **Portal:** `https://portal.stg.hellopay.com.co`
 
 Create a sandbox API key in the portal (**Settings → API Keys**) and send it as

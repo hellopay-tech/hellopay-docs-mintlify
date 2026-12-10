@@ -36,7 +36,7 @@ A **payout** sends money from your HelloPay balance to a receiver. This guide co
 ## 1. Validate the Bre-B key
 
 ```bash
-curl --request GET 'https://api.stg.hellopay.com.co/breb/keys/@alphamunKey01' \
+curl --request GET 'https://api-stg.hellopay.com.co/breb/keys/@alphamunKey01' \
   --header 'X-API-Key: YOUR_API_KEY'
 ```
 
@@ -63,7 +63,7 @@ A `404` means the key does not exist. Do not create the payout.
 ## 2. Create the payout
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+curl --request POST 'https://api-stg.hellopay.com.co/payouts' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{

@@ -776,7 +776,7 @@ info:
     url: https://docs.hellopay.com.co
 tags: []
 servers:
-  - url: https://api.stg.hellopay.com.co
+  - url: https://api-stg.hellopay.com.co
     description: Sandbox (staging). No real money moves.
   - url: https://api.hellopay.com.co
     description: Production

@@ -47,7 +47,7 @@ amount plus fees, or the request fails with `400`. Check `balanceByMethod` in
 ### 1. Validate the key
 
 ```bash
-curl 'https://api.stg.hellopay.com.co/breb/keys/@alphamunKey01' \
+curl 'https://api-stg.hellopay.com.co/breb/keys/@alphamunKey01' \
   --header 'X-API-Key: YOUR_API_KEY'
 ```
 
@@ -68,7 +68,7 @@ curl 'https://api.stg.hellopay.com.co/breb/keys/@alphamunKey01' \
 ### 2. Create the payout
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+curl --request POST 'https://api-stg.hellopay.com.co/payouts' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{

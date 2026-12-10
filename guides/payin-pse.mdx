@@ -44,7 +44,7 @@ Before you start, read the [Payins overview](/guides/how-to-create-first-payin) 
 
 <CodeGroup>
 ```bash cURL
-curl --request POST 'https://api.stg.hellopay.com.co/payins' \
+curl --request POST 'https://api-stg.hellopay.com.co/payins' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -68,7 +68,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payins' \
 ```
 
 ```typescript TypeScript
-const res = await fetch("https://api.stg.hellopay.com.co/payins", {
+const res = await fetch("https://api-stg.hellopay.com.co/payins", {
   method: "POST",
   headers: { "X-API-Key": process.env.HELLOPAY_API_KEY!, "Content-Type": "application/json" },
   body: JSON.stringify({

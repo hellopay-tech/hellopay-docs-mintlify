@@ -12,7 +12,7 @@ HelloPay has two environments. Each one has its own portal, API base URL, and AP
 
 | Environment | API base URL | Portal | Real money |
 | --- | --- | --- | --- |
-| Sandbox (staging) | `https://api.stg.hellopay.com.co` | [portal.stg.hellopay.com.co](https://portal.stg.hellopay.com.co) | No |
+| Sandbox (staging) | `https://api-stg.hellopay.com.co` | [portal.stg.hellopay.com.co](https://portal.stg.hellopay.com.co) | No |
 | Production | `https://api.hellopay.com.co` | [portal.hellopay.com.co](https://portal.hellopay.com.co) | Yes |
 
 Sandbox keys only work with the sandbox API, and production keys only work with the production API. See [Sandbox](/getting-started/sandbox) for test data.
@@ -37,12 +37,12 @@ Send the key in the `X-API-Key` header on every request. Header names are case-i
 
 <CodeGroup>
 ```bash cURL
-curl --request GET 'https://api.stg.hellopay.com.co/payins' \
+curl --request GET 'https://api-stg.hellopay.com.co/payins' \
   --header 'X-API-Key: YOUR_API_KEY'
 ```
 
 ```typescript TypeScript
-const res = await fetch("https://api.stg.hellopay.com.co/payins", {
+const res = await fetch("https://api-stg.hellopay.com.co/payins", {
   headers: { "X-API-Key": process.env.HELLOPAY_API_KEY! },
 });
 ```

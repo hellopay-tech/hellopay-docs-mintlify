@@ -1,6 +1,6 @@
 # API catalog
 
-Base URLs: sandbox `https://api.stg.hellopay.com.co`, production
+Base URLs: sandbox `https://api-stg.hellopay.com.co`, production
 `https://api.hellopay.com.co`. Auth: `X-API-Key` header on every request. JSON
 bodies and responses. Errors: see [errors.md](errors.md). OpenAPI spec:
 `https://docs.hellopay.com.co/openapi.yaml`.

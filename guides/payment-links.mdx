@@ -37,7 +37,7 @@ Use `POST /payment-links` to get a checkout page hosted by HelloPay. You redirec
 ## Create a payment link
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payment-links' \
+curl --request POST 'https://api-stg.hellopay.com.co/payment-links' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -97,7 +97,7 @@ Every optional field narrows what the payer sees on the hosted page:
 
 <Accordion title="Example: restricted, pre-filled PSE link" icon="code">
   ```bash
-  curl --request POST 'https://api.stg.hellopay.com.co/payment-links' \
+  curl --request POST 'https://api-stg.hellopay.com.co/payment-links' \
     --header 'X-API-Key: YOUR_API_KEY' \
     --header 'Content-Type: application/json' \
     --data '{

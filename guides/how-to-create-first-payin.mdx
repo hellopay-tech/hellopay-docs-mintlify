@@ -136,7 +136,7 @@ The create response has the same base shape for every rail. Only `sourceData` ch
 async function waitFor<T>(payinId: string, pick: (p: any) => T | null, timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const res = await fetch(`https://api.stg.hellopay.com.co/payins/${payinId}`, {
+    const res = await fetch(`https://api-stg.hellopay.com.co/payins/${payinId}`, {
       headers: { "X-API-Key": process.env.HELLOPAY_API_KEY! },
     });
     const payin = await res.json();

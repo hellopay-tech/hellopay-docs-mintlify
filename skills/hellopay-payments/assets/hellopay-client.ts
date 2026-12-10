@@ -13,7 +13,7 @@
 export type Environment = "sandbox" | "production";
 
 const BASE_URLS: Record<Environment, string> = {
-  sandbox: "https://api.stg.hellopay.com.co",
+  sandbox: "https://api-stg.hellopay.com.co",
   production: "https://api.hellopay.com.co",
 };
 

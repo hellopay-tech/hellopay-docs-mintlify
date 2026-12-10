@@ -30,7 +30,7 @@ through **webhooks** (preferred) or by **polling**.
 ## Non-negotiable rules
 
 1. Authenticate with the **`X-API-Key`** header. Never `Authorization: Bearer`.
-2. Build against the **sandbox** first: `https://api.stg.hellopay.com.co`.
+2. Build against the **sandbox** first: `https://api-stg.hellopay.com.co`.
 3. Send **`amountInCents`** as an integer (`100000` = 1,000 COP). Responses and
    webhooks return `amount` in **pesos** (`amountInCents / 100`).
 4. Never fulfill an order from the create response or the `callbackUrl`
@@ -47,7 +47,7 @@ through **webhooks** (preferred) or by **polling**.
 
 | Environment | API base URL | Portal |
 | --- | --- | --- |
-| Sandbox / staging | `https://api.stg.hellopay.com.co` | `https://portal.stg.hellopay.com.co` |
+| Sandbox / staging | `https://api-stg.hellopay.com.co` | `https://portal.stg.hellopay.com.co` |
 | Production | `https://api.hellopay.com.co` | `https://portal.hellopay.com.co` |
 
 Keys are per environment. Create them in the portal under **Settings → API
@@ -95,7 +95,7 @@ PSE needs a `pse` object and redirects the payer to their bank. Bre-B needs
 and needs no extra object.
 
 ```typescript
-const res = await fetch("https://api.stg.hellopay.com.co/payins", {
+const res = await fetch("https://api-stg.hellopay.com.co/payins", {
   method: "POST",
   headers: { "Content-Type": "application/json", "X-API-Key": process.env.HELLOPAY_API_KEY! },
   body: JSON.stringify({
@@ -123,11 +123,11 @@ wait for the final status. Details: [references/payins.md](references/payins.md)
 
 ```bash
 # 1) Validate the destination key (404 = does not exist; do not pay)
-curl 'https://api.stg.hellopay.com.co/breb/keys/@alphamunKey01' \
+curl 'https://api-stg.hellopay.com.co/breb/keys/@alphamunKey01' \
   --header 'X-API-Key: YOUR_API_KEY'
 
 # 2) Create the payout
-curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+curl --request POST 'https://api-stg.hellopay.com.co/payouts' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{
@@ -150,7 +150,7 @@ balance (each payout rail spends only its own balance) must cover amount + fees.
 ### 3. Create a payment link
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payment-links' \
+curl --request POST 'https://api-stg.hellopay.com.co/payment-links' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{

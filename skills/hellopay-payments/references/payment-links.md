@@ -49,7 +49,7 @@ is enabled for the organization. Bre-B link payins always use `QR_CODE`.
 ## Sample request
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payment-links' \
+curl --request POST 'https://api-stg.hellopay.com.co/payment-links' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{

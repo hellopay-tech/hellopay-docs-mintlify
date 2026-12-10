@@ -166,7 +166,7 @@
   "markdown": {
     "instructions": [
       "Authenticate every request with the X-API-Key header. Never use Authorization: Bearer.",
-      "Sandbox base URL: https://api.stg.hellopay.com.co. Production: https://api.hellopay.com.co. Build and test against the sandbox first.",
+      "Sandbox base URL: https://api-stg.hellopay.com.co. Production: https://api.hellopay.com.co. Build and test against the sandbox first.",
       "Send amounts as integer amountInCents (100000 = 1,000 COP). Responses and webhooks return amount in pesos.",
       "Payins and payouts are asynchronous: the create response (status PENDING) is never the final result. Confirm with webhooks or by polling GET /payins/{id} or GET /payouts/{id}.",
       "PSE pseUrl and Bre-B keyString/qrString are null at creation; poll until they are set. Nequi needs no polling for source data.",

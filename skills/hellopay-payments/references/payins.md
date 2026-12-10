@@ -89,7 +89,7 @@ Bank redirect. `pse.bank` is a bank code from [pse-banks.md](pse-banks.md);
 `pse.personType` ∈ `INDIVIDUAL`, `BUSINESS`.
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payins' \
+curl --request POST 'https://api-stg.hellopay.com.co/payins' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{
@@ -120,7 +120,7 @@ Instant payment to a one-time key. `breb.keyType`:
   image usable directly as `<img src>`.
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payins' \
+curl --request POST 'https://api-stg.hellopay.com.co/payins' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{
@@ -165,7 +165,7 @@ Push request to the Nequi account of `inlineCustomer.phone` (`+573XXXXXXXXX`).
 No `nequi` object (it is rejected). No redirect, no QR. `callbackUrl` is unused.
 
 ```bash
-curl --request POST 'https://api.stg.hellopay.com.co/payins' \
+curl --request POST 'https://api-stg.hellopay.com.co/payins' \
   --header 'Content-Type: application/json' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --data '{

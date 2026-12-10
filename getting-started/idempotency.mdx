@@ -15,7 +15,7 @@ Generate a unique key, such as a UUID, for each transaction you want to create, 
 
 <CodeGroup>
 ```bash cURL
-curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
+curl --request POST 'https://api-stg.hellopay.com.co/payouts' \
   --header 'X-API-Key: YOUR_API_KEY' \
   --header 'X-Idempotency-Key: 5f0c2a8e-7d1b-4c3e-9a64-2b8f1e0d7c55' \
   --header 'Content-Type: application/json' \
@@ -39,7 +39,7 @@ curl --request POST 'https://api.stg.hellopay.com.co/payouts' \
 // Create the key once per payout and save it with the order before the first attempt.
 const idempotencyKey = order.idempotencyKey ?? crypto.randomUUID();
 
-const res = await fetch("https://api.stg.hellopay.com.co/payouts", {
+const res = await fetch("https://api-stg.hellopay.com.co/payouts", {
   method: "POST",
   headers: {
     "X-API-Key": process.env.HELLOPAY_API_KEY!,
